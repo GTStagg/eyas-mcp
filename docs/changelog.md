@@ -3,6 +3,13 @@
 
 # Changelog
 
+## Unreleased
+
+### Bug Fixes
+
+* **http:** the API key check compares the `x-api-key` header's raw bytes with the UTF-8 encoded key, so a key with non-ASCII characters is accepted when a client sends it as UTF-8. Before, Starlette's latin-1 decoding made the correct key fail and the same characters sent as latin-1 pass. A key that can't be encoded now fails when the server starts
+* **http:** a `Content-Type` header that isn't valid UTF-8 is passed through instead of returning HTTP 500
+
 ## 0.23.0 (2026-11-18)
 
 A new module for Seraphic Enterprise Browser: browser agents and response tasks, policy rules, extension risk analysis, destination groups and sensitive data profiles.

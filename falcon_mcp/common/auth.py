@@ -4,7 +4,6 @@ import secrets
 from collections.abc import Awaitable, Callable, MutableMapping
 from typing import Any
 
-from starlette.requests import Request
 from starlette.responses import JSONResponse
 
 from falcon_mcp.common.logging import get_logger
@@ -39,6 +38,20 @@ def strip_trailing_slash_middleware(app: ASGIApp) -> ASGIApp:
     return middleware
 
 
+_JSON_RPC = b"application/json-rpc"
+
+
+def _first_header(scope: Scope, name: bytes) -> bytes:
+    """Return the first value of a request header, or b"" when it's absent.
+
+    ASGI servers give header names in lowercase, so ``name`` must be lowercase.
+    """
+    for key, value in scope.get("headers", []):
+        if key.lower() == name:
+            return bytes(value)
+    return b""
+
+
 def normalize_content_type_middleware(app: ASGIApp) -> ASGIApp:
     """Normalize ``application/json-rpc`` to ``application/json`` in HTTP request headers.
 
@@ -55,16 +68,13 @@ def normalize_content_type_middleware(app: ASGIApp) -> ASGIApp:
             headers: list[tuple[bytes, bytes]] = scope.get("headers", [])
             new_headers: list[tuple[bytes, bytes]] = []
             for name, value in headers:
-                if name == b"content-type":
-                    decoded = value.decode("utf-8")
-                    if decoded.lower().startswith("application/json-rpc"):
-                        # Replace only the media type, keep params (e.g. "; charset=utf-8")
-                        rest = decoded[len("application/json-rpc"):]
-                        new_value = f"application/json{rest}"
-                        ct_logger.debug(
-                            "Normalized Content-Type: %s -> %s", decoded, new_value
-                        )
-                        value = new_value.encode("utf-8")
+                # Match as bytes: a header that isn't valid UTF-8 passes through
+                # instead of raising and returning HTTP 500.
+                if name == b"content-type" and value.lower().startswith(_JSON_RPC):
+                    # Replace only the media type, keep params (e.g. "; charset=utf-8")
+                    new_value = b"application/json" + value[len(_JSON_RPC):]
+                    ct_logger.debug("Normalized Content-Type: %r -> %r", value, new_value)
+                    value = new_value
                 new_headers.append((name, value))
             scope["headers"] = new_headers
         await app(scope, receive, send)
@@ -81,14 +91,20 @@ def auth_middleware(app: ASGIApp, api_key: str) -> ASGIApp:
 
     Returns:
         ASGI app that validates x-api-key header before passing to wrapped app
+
+    Raises:
+        UnicodeEncodeError: If api_key can't be encoded as UTF-8.
     """
+    # Compare bytes, because compare_digest raises TypeError on non-ASCII str.
+    # Encoding once here makes an unencodable key fail at startup, not per request.
+    expected_key = api_key.encode("utf-8")
 
     async def middleware(scope: Scope, receive: ASGIReceive, send: ASGISend) -> None:
         if scope["type"] == "http":
-            request = Request(scope)
-            provided_key = request.headers.get("x-api-key", "")
-            # Bytes, because compare_digest raises TypeError on non-ASCII str
-            if not secrets.compare_digest(provided_key.encode(), api_key.encode()):
+            # The raw header bytes, exactly as the client sent them. Starlette's
+            # str view decodes them as latin-1, which would garble a UTF-8 key.
+            provided_key = _first_header(scope, b"x-api-key")
+            if not secrets.compare_digest(provided_key, expected_key):
                 response = JSONResponse({"error": "Unauthorized"}, status_code=401)
                 await response(scope, receive, send)
                 return
