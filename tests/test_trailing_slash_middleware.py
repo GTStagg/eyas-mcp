@@ -6,6 +6,9 @@ request paths to prevent Starlette's Router from issuing 307 redirects when
 clients send requests with trailing slashes (e.g. /mcp/ instead of /mcp).
 """
 
+import asyncio
+
+import pytest
 from starlette.applications import Starlette
 from starlette.requests import Request
 from starlette.responses import JSONResponse
@@ -222,6 +225,44 @@ class TestContentTypeNormalization:
         )
         assert response.status_code == 200
         assert response.json()["content_type"] == "application/json"
+
+    def test_json_rpc_matched_case_insensitively(self):
+        """The media type matches regardless of case."""
+        app = _make_content_type_app()
+        client = TestClient(app)
+        response = client.post(
+            "/mcp",
+            content='{"method":"tools/call"}',
+            headers={"Content-Type": "Application/JSON-RPC"},
+        )
+        assert response.status_code == 200
+        assert response.json()["content_type"] == "application/json"
+
+    @pytest.mark.parametrize(
+        ("raw", "expected"),
+        [
+            # Not valid UTF-8: passed on unchanged instead of raising
+            (b"text/plain; x=\xff", b"text/plain; x=\xff"),
+            (b"application/json-rpc; x=\xff", b"application/json; x=\xff"),
+        ],
+    )
+    def test_non_utf8_content_type_does_not_raise(self, raw, expected):
+        """A Content-Type that isn't valid UTF-8 reaches the app instead of a 500.
+
+        Starlette's TestClient re-encodes header values as UTF-8, so this drives
+        the middleware with an ASGI scope holding the raw bytes.
+        """
+        seen: list[list[tuple[bytes, bytes]]] = []
+
+        async def inner_app(scope, receive, send):
+            seen.append(scope["headers"])
+
+        wrapped = normalize_content_type_middleware(inner_app)
+        scope = {"type": "http", "headers": [(b"content-type", raw), (b"x-other", b"\xff")]}
+
+        asyncio.run(wrapped(scope, None, None))
+
+        assert seen == [[(b"content-type", expected), (b"x-other", b"\xff")]]
 
     def test_missing_content_type_left_alone(self):
         """Requests without Content-Type header are passed through."""

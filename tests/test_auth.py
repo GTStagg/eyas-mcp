@@ -2,6 +2,8 @@
 Tests for the API key authentication middleware.
 """
 
+import asyncio
+
 import pytest
 from starlette.applications import Starlette
 from starlette.responses import JSONResponse
@@ -109,6 +111,60 @@ class TestAPIKeyEdgeCases:
         """A non-ASCII header value gets a 401, not a 500 from compare_digest."""
         response = client.get("/", headers={"x-api-key": "caf\xe9".encode("latin-1")})
         assert response.status_code == 401
+
+    def test_correct_non_ascii_api_key_is_accepted(self):
+        """A configured non-ASCII key matches the UTF-8 bytes a client sends for it."""
+        app = Starlette(routes=[Route("/", homepage)])
+        client = TestClient(auth_middleware(app, api_key="cl\xe9-secr\xe8te"))
+        response = client.get("/", headers={"x-api-key": "cl\xe9-secr\xe8te".encode("utf-8")})
+        assert response.status_code == 200
+
+    @pytest.mark.parametrize(
+        ("raw_key", "expected_status"),
+        [
+            ("cl\xe9".encode(), 200),
+            # The same characters in another encoding are different bytes
+            ("cl\xe9".encode("latin-1"), 401),
+            (b"cl\xff\xfe", 401),
+        ],
+    )
+    def test_raw_header_bytes_are_compared(self, raw_key, expected_status):
+        """The key is compared as the bytes the client sent.
+
+        Starlette's TestClient re-encodes header values as UTF-8, so this drives
+        the middleware with an ASGI scope holding the raw bytes.
+        """
+        reached: list[bool] = []
+
+        async def inner(scope, receive, send):
+            reached.append(True)
+            await send({"type": "http.response.start", "status": 200, "headers": []})
+            await send({"type": "http.response.body", "body": b""})
+
+        sent: list[dict] = []
+
+        async def send(message):
+            sent.append(message)
+
+        async def receive():
+            return {"type": "http.request", "body": b"", "more_body": False}
+
+        scope = {
+            "type": "http",
+            "method": "GET",
+            "path": "/",
+            "headers": [(b"x-api-key", raw_key)],
+        }
+        asyncio.run(auth_middleware(inner, api_key="cl\xe9")(scope, receive, send))
+
+        assert sent[0]["status"] == expected_status
+        assert bool(reached) is (expected_status == 200)
+
+    def test_unencodable_api_key_fails_when_built(self):
+        """A key that can't be encoded fails at startup, not on every request."""
+        app = Starlette(routes=[Route("/", homepage)])
+        with pytest.raises(UnicodeEncodeError):
+            auth_middleware(app, api_key="bad\ud800key")
 
 
 class TestHTTPMethodCoverage:
