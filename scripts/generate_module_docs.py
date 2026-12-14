@@ -1698,7 +1698,7 @@ def extract_resource_info(module_cls: type) -> list[dict[str, str]]:
             pos += 1
         block = source[start : pos - 1]
 
-        uri_m = re.search(r'uri=AnyUrl\(["\']([^"\']+)["\']\)', block)
+        uri_m = re.search(r'uri=["\']([^"\']+)["\']', block)
         name_m = re.search(r'name=["\']([^"\']+)["\']', block)
         description = _extract_kwarg_string(block, "description")
 
@@ -1726,8 +1726,13 @@ def extract_tool_annotations(module_cls: type) -> dict[str, dict[str, bool]]:
         anno_str = match.group(2)
 
         anno = {}
-        for key in ["readOnlyHint", "destructiveHint", "idempotentHint"]:
-            val_match = re.search(rf"{key}=(\w+)", anno_str)
+        # Source uses the SDK's snake_case keywords; the docs keep the wire names.
+        for key, kwarg in [
+            ("readOnlyHint", "read_only_hint"),
+            ("destructiveHint", "destructive_hint"),
+            ("idempotentHint", "idempotent_hint"),
+        ]:
+            val_match = re.search(rf"\b{kwarg}=(\w+)", anno_str)
             if val_match:
                 anno[key] = val_match.group(1) == "True"
 

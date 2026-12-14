@@ -11,10 +11,10 @@ import binascii
 import re
 from typing import Any, Literal, get_args
 
-from mcp.server import FastMCP
-from mcp.server.fastmcp.resources import TextResource
+from mcp.server import MCPServer
+from mcp.server.mcpserver.resources import TextResource
 from mcp.types import ToolAnnotations
-from pydantic import AnyUrl, Field
+from pydantic import Field
 
 from falcon_mcp.common.errors import _format_error_response, handle_api_response
 from falcon_mcp.common.logging import get_logger
@@ -65,10 +65,10 @@ MAX_ATTACHMENT_BYTES = 15 * 1024 * 1024
 # A write that sends a message to CrowdStrike: it changes nothing that already exists,
 # but cannot be taken back and repeats if retried.
 MESSAGE_ANNOTATIONS = ToolAnnotations(
-    readOnlyHint=False,
-    destructiveHint=False,
-    idempotentHint=False,
-    openWorldHint=True,
+    read_only_hint=False,
+    destructive_hint=False,
+    idempotent_hint=False,
+    open_world_hint=True,
 )
 
 
@@ -90,7 +90,7 @@ class FalconCompleteModule(BaseModule):
         "allowlist": {"query": "QueryAllowListFilter", "aggregate": "AggregateAllowList"},
     }
 
-    def register_tools(self, server: FastMCP) -> None:
+    def register_tools(self, server: MCPServer) -> None:
         """Register tools with the MCP server.
 
         Args:
@@ -140,7 +140,7 @@ class FalconCompleteModule(BaseModule):
             annotations=MESSAGE_ANNOTATIONS,
         )
 
-    def register_resources(self, server: FastMCP) -> None:
+    def register_resources(self, server: MCPServer) -> None:
         """Register resources with the MCP server.
 
         Args:
@@ -149,7 +149,7 @@ class FalconCompleteModule(BaseModule):
         self._add_resource(
             server,
             TextResource(
-                uri=AnyUrl("falcon://falcon-complete/message-center/cases/fql-guide"),
+                uri="falcon://falcon-complete/message-center/cases/fql-guide",
                 name="falcon_search_message_center_cases_fql_guide",
                 description=(
                     "Contains the guide for the `filter` param of the "

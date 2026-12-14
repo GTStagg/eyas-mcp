@@ -7,9 +7,9 @@ This module provides tools for searching CrowdStrike's MalQuery malware corpus a
 import re
 from typing import Any, Literal
 
-from mcp.server import FastMCP
-from mcp.server.fastmcp.resources import TextResource
-from pydantic import AnyUrl, Field
+from mcp.server import MCPServer
+from mcp.server.mcpserver.resources import TextResource
+from pydantic import Field
 
 from falcon_mcp.common.errors import (
     _format_error_response,
@@ -45,7 +45,7 @@ MAX_HEX_PATTERN_LENGTH = 400
 class MalQueryModule(BaseModule):
     """Module for searching CrowdStrike's MalQuery malware corpus."""
 
-    def register_tools(self, server: FastMCP) -> None:
+    def register_tools(self, server: MCPServer) -> None:
         """Register tools with the MCP server.
 
         Args:
@@ -72,14 +72,14 @@ class MalQueryModule(BaseModule):
             name="get_malquery_request",
         )
 
-    def register_resources(self, server: FastMCP) -> None:
+    def register_resources(self, server: MCPServer) -> None:
         """Register resources with the MCP server.
 
         Args:
             server: MCP server instance
         """
         exact_search_guide = TextResource(
-            uri=AnyUrl("falcon://malquery/exact-search/pattern-guide"),
+            uri="falcon://malquery/exact-search/pattern-guide",
             name="falcon_malquery_exact_search_guide",
             description=(
                 "Pattern types, options and workflow for the `falcon_start_malquery_exact_search` "

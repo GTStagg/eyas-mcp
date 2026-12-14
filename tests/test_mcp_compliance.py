@@ -13,8 +13,8 @@ from typing import Any
 from unittest.mock import MagicMock, patch
 
 from httpx import Response
-from mcp.shared.memory import create_connected_server_and_client_session
-from mcp.types import LATEST_PROTOCOL_VERSION
+from mcp.client import Client
+from mcp.types.version import LATEST_HANDSHAKE_VERSION
 from starlette.testclient import TestClient
 
 from falcon_mcp.common.auth import (
@@ -159,7 +159,7 @@ def _initialize_payload(req_id: int = 1) -> dict[str, Any]:
         "id": req_id,
         "method": "initialize",
         "params": {
-            "protocolVersion": LATEST_PROTOCOL_VERSION,
+            "protocolVersion": LATEST_HANDSHAKE_VERSION,
             "capabilities": {},
             "clientInfo": {"name": "falcon-mcp-compliance-tests", "version": "0.0.0"},
         },
@@ -345,20 +345,16 @@ class TestMCPComplianceProtocol(unittest.IsolatedAsyncioTestCase):
             return (
                 tool.name,
                 tool.description,
-                json.dumps(tool.inputSchema, sort_keys=True),
+                json.dumps(tool.input_schema, sort_keys=True),
                 annotations_dump,
             )
 
-        async with create_connected_server_and_client_session(
-            self.mcp_server.server
-        ) as session:
+        async with Client(self.mcp_server.server, mode="legacy") as session:
             snap1 = sorted(
                 _tuple_for(tool) for tool in (await session.list_tools()).tools
             )
 
-        async with create_connected_server_and_client_session(
-            self.mcp_server.server
-        ) as session:
+        async with Client(self.mcp_server.server, mode="legacy") as session:
             snap2 = sorted(
                 _tuple_for(tool) for tool in (await session.list_tools()).tools
             )
@@ -371,10 +367,8 @@ class TestMCPComplianceProtocol(unittest.IsolatedAsyncioTestCase):
         falcon-mcp registers tools and resources at startup and never changes
         them at runtime. Declaring listChanged=True would mislead clients.
         """
-        async with create_connected_server_and_client_session(
-            self.mcp_server.server
-        ) as session:
-            caps = session.get_server_capabilities()
+        async with Client(self.mcp_server.server, mode="legacy") as session:
+            caps = session.server_capabilities
 
         self.assertIsNotNone(caps, "ClientSession returned no server capabilities")
 
@@ -382,8 +376,8 @@ class TestMCPComplianceProtocol(unittest.IsolatedAsyncioTestCase):
             caps.tools, "Server registers tools but declares no tools capability"
         )
         self.assertFalse(
-            caps.tools.listChanged,
-            f"Server declares tools.listChanged={caps.tools.listChanged} but "
+            caps.tools.list_changed,
+            f"Server declares tools.list_changed={caps.tools.list_changed} but "
             "never emits list_changed notifications.",
         )
 
@@ -397,8 +391,8 @@ class TestMCPComplianceProtocol(unittest.IsolatedAsyncioTestCase):
                 "Server registers resources but declares no resources capability",
             )
             self.assertFalse(
-                caps.resources.listChanged,
-                f"Server declares resources.listChanged={caps.resources.listChanged} "
+                caps.resources.list_changed,
+                f"Server declares resources.list_changed={caps.resources.list_changed} "
                 "but never emits list_changed notifications.",
             )
 
@@ -408,9 +402,7 @@ class TestMCPComplianceProtocol(unittest.IsolatedAsyncioTestCase):
         Also asserts that every module with a filter-accepting tool registers
         at least one guide resource.
         """
-        async with create_connected_server_and_client_session(
-            self.mcp_server.server
-        ) as session:
+        async with Client(self.mcp_server.server, mode="legacy") as session:
             list_result = await session.list_resources()
             tools_result = await session.list_tools()
 
@@ -436,7 +428,7 @@ class TestMCPComplianceProtocol(unittest.IsolatedAsyncioTestCase):
 
         missing: list[tuple[str, str]] = []
         for tool in tools_result.tools:
-            properties = (tool.inputSchema or {}).get("properties", {}) or {}
+            properties = (tool.input_schema or {}).get("properties", {}) or {}
             if "filter" not in properties:
                 continue
             owning_module = next(
@@ -461,9 +453,7 @@ class TestMCPComplianceProtocol(unittest.IsolatedAsyncioTestCase):
         declare readOnlyHint=True and destructiveHint=False. The allowlist is
         enforced bidirectionally — stale entries and reverted tools also fail.
         """
-        async with create_connected_server_and_client_session(
-            self.mcp_server.server
-        ) as session:
+        async with Client(self.mcp_server.server, mode="legacy") as session:
             tools = (await session.list_tools()).tools
 
         tool_map = {t.name: t.annotations for t in tools}
@@ -482,8 +472,8 @@ class TestMCPComplianceProtocol(unittest.IsolatedAsyncioTestCase):
         still_read_only: list[tuple[str, str]] = []
         for name in MUTATING_TOOL_ALLOWLIST:
             annotations = tool_map[name]
-            if annotations is None or annotations.readOnlyHint is not False:
-                read_only_val = None if annotations is None else annotations.readOnlyHint
+            if annotations is None or annotations.read_only_hint is not False:
+                read_only_val = None if annotations is None else annotations.read_only_hint
                 still_read_only.append((name, f"readOnlyHint={read_only_val!r}"))
 
         self.assertFalse(
@@ -502,11 +492,11 @@ class TestMCPComplianceProtocol(unittest.IsolatedAsyncioTestCase):
             if annotations is None:
                 violations.append((tool.name, "annotations=None"))
                 continue
-            if annotations.readOnlyHint is not True:
-                violations.append((tool.name, f"readOnlyHint={annotations.readOnlyHint!r}"))
-            if annotations.destructiveHint is not False:
+            if annotations.read_only_hint is not True:
+                violations.append((tool.name, f"readOnlyHint={annotations.read_only_hint!r}"))
+            if annotations.destructive_hint is not False:
                 violations.append(
-                    (tool.name, f"destructiveHint={annotations.destructiveHint!r}")
+                    (tool.name, f"destructiveHint={annotations.destructive_hint!r}")
                 )
 
         self.assertFalse(
@@ -534,9 +524,7 @@ class TestMCPComplianceDynamic(unittest.IsolatedAsyncioTestCase):
 
     async def test_dynamic_mode_exposes_three_tools(self):
         """Dynamic mode MUST expose exactly 3 tools."""
-        async with create_connected_server_and_client_session(
-            self.mcp_server.server
-        ) as session:
+        async with Client(self.mcp_server.server, mode="legacy") as session:
             tools = (await session.list_tools()).tools
 
         tool_names = {t.name for t in tools}
@@ -547,15 +535,13 @@ class TestMCPComplianceDynamic(unittest.IsolatedAsyncioTestCase):
 
     async def test_dynamic_meta_tool_annotations(self):
         """falcon_search_tools MUST be read-only; falcon_execute_tool intentionally has no annotations."""
-        async with create_connected_server_and_client_session(
-            self.mcp_server.server
-        ) as session:
+        async with Client(self.mcp_server.server, mode="legacy") as session:
             tools = {t.name: t for t in (await session.list_tools()).tools}
 
         search_annotations = tools["falcon_search_tools"].annotations
         self.assertIsNotNone(search_annotations)
-        self.assertTrue(search_annotations.readOnlyHint)
-        self.assertFalse(search_annotations.destructiveHint)
+        self.assertTrue(search_annotations.read_only_hint)
+        self.assertFalse(search_annotations.destructive_hint)
 
         # falcon_execute_tool is a general dispatcher that can invoke mutating tools.
         # annotations=None is intentional — MCP spec defaults to non-read-only/destructive,
@@ -565,13 +551,13 @@ class TestMCPComplianceDynamic(unittest.IsolatedAsyncioTestCase):
     async def test_execute_tool_is_read_only_when_every_reachable_tool_is(self):
         """Under --read-only the catalog holds only reads, so the executor is one too."""
         server = FalconMCPServer(enabled_modules={"detections"}, dynamic=True, read_only=True)
-        async with create_connected_server_and_client_session(server.server) as session:
+        async with Client(server.server, mode="legacy") as session:
             tools = {t.name: t for t in (await session.list_tools()).tools}
 
         annotations = tools["falcon_execute_tool"].annotations
         self.assertIsNotNone(annotations)
-        self.assertTrue(annotations.readOnlyHint)
-        self.assertFalse(annotations.destructiveHint)
+        self.assertTrue(annotations.read_only_hint)
+        self.assertFalse(annotations.destructive_hint)
 
 
 if __name__ == "__main__":

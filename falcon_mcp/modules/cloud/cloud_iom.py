@@ -3,10 +3,10 @@
 from textwrap import dedent
 from typing import Any
 
-from mcp.server import FastMCP
-from mcp.server.fastmcp.resources import TextResource
+from mcp.server import MCPServer
+from mcp.server.mcpserver.resources import TextResource
 from mcp.types import ToolAnnotations
-from pydantic import AnyUrl, Field
+from pydantic import Field
 
 from falcon_mcp.common.errors import handle_api_response
 from falcon_mcp.common.utils import prepare_api_parameters
@@ -17,7 +17,7 @@ from falcon_mcp.resources.cloud import CSPM_IOM_FINDINGS_FQL_DOCUMENTATION
 class _CloudIomMixin(_CloudBase):
     """Tools for querying IOM findings and managing CSPM suppression rules."""
 
-    def register_tools(self, server: FastMCP) -> None:
+    def register_tools(self, server: MCPServer) -> None:
         super().register_tools(server)
         self._add_tool(server=server, method=self.search_iom_findings, name="search_iom_findings")
         self._add_tool(server=server, method=self.search_cspm_suppression_rules, name="search_cspm_suppression_rules")
@@ -26,7 +26,7 @@ class _CloudIomMixin(_CloudBase):
             method=self.create_cspm_suppression_rule,
             name="create_cspm_suppression_rule",
             annotations=ToolAnnotations(
-                readOnlyHint=False, destructiveHint=True, idempotentHint=False, openWorldHint=True,
+                read_only_hint=False, destructive_hint=True, idempotent_hint=False, open_world_hint=True,
             ),
         )
         self._add_tool(
@@ -34,14 +34,14 @@ class _CloudIomMixin(_CloudBase):
             method=self.delete_cspm_suppression_rules,
             name="delete_cspm_suppression_rules",
             annotations=ToolAnnotations(
-                readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=True,
+                read_only_hint=False, destructive_hint=True, idempotent_hint=True, open_world_hint=True,
             ),
         )
 
-    def register_resources(self, server: FastMCP) -> None:
+    def register_resources(self, server: MCPServer) -> None:
         super().register_resources(server)
         self._add_resource(server, TextResource(
-            uri=AnyUrl("falcon://cloud/cspm-iom-findings/fql-guide"),
+            uri="falcon://cloud/cspm-iom-findings/fql-guide",
             name="falcon_search_iom_findings_fql_guide",
             description="Contains the guide for the `filter` param of the `falcon_search_iom_findings` tool.",
             text=CSPM_IOM_FINDINGS_FQL_DOCUMENTATION,

@@ -19,10 +19,10 @@ class TestCloudInsightsTools(TestModules):
     def test_tool_annotations(self):
         self.module.register_tools(self.mock_server)
         read_only = ToolAnnotations(
-            readOnlyHint=True,
-            destructiveHint=False,
-            idempotentHint=True,
-            openWorldHint=True,
+            read_only_hint=True,
+            destructive_hint=False,
+            idempotent_hint=True,
+            open_world_hint=True,
         )
         self.assert_tool_annotations("falcon_search_cloud_insights", read_only)
         self.assert_tool_annotations("falcon_get_cloud_asset_insights", read_only)
@@ -269,7 +269,7 @@ class TestCloudInsightsTools(TestModules):
         """An omitted `limit` reaches the API as its int default, not a FieldInfo object.
 
         Every other Field-defaulted param on this tool is unwrapped; `limit` was not, so a
-        direct Python call (as opposed to one routed through FastMCP's schema coercion)
+        direct Python call (as opposed to one routed through MCPServer's schema coercion)
         sent a pydantic FieldInfo as the API's limit.
         """
         query_response = {"status_code": 200, "body": {"resources": []}}
@@ -385,8 +385,8 @@ class TestCloudInsightsTools(TestModules):
 
     def test_register_resources_registers_fql_guide(self):
         """register_resources adds the cloud-insights FQL guide resource to the server."""
-        from mcp.server.fastmcp import FastMCP
-        server = FastMCP("test")
+        from mcp.server.mcpserver import MCPServer
+        server = MCPServer("test")
         self.module.register_resources(server)
         self.assertIn("falcon://cloud/cloud-insights/fql-guide", self.module.resources)
 

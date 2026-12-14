@@ -28,7 +28,7 @@ This module provides tools for [brief description].
 """
 from typing import Any
 
-from mcp.server import FastMCP
+from mcp.server import MCPServer
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
@@ -41,7 +41,7 @@ logger = get_logger(__name__)
 class YourModule(BaseModule):
     """Module for [description]."""
 
-    def register_tools(self, server: FastMCP) -> None:
+    def register_tools(self, server: MCPServer) -> None:
         """Register tools with the MCP server.
 
         Args:
@@ -60,10 +60,10 @@ class YourModule(BaseModule):
             method=self.your_create_method,
             name="your_create_name",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=False,
-                idempotentHint=False,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=False,
+                idempotent_hint=False,
+                open_world_hint=True,
             ),
         )
 
@@ -176,10 +176,10 @@ class TestYourModule(TestModules):
         self.assert_tool_annotations(
             "falcon_your_create_name",
             ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=False,
-                idempotentHint=False,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=False,
+                idempotent_hint=False,
+                open_world_hint=True,
             ),
         )
 
@@ -399,6 +399,8 @@ Tools are annotated with MCP `ToolAnnotations` to inform clients about tool beha
 - `idempotentHint`: Is repeating the call safe? (default: `True`)
 - `openWorldHint`: Does the tool interact with external systems? (default: `True`)
 
+These are the names clients see. In code, pass them to `ToolAnnotations` as snake_case keywords (`read_only_hint`, `destructive_hint`, `idempotent_hint`, `open_world_hint`): the SDK accepts the camelCase names only as aliases, which mypy rejects, and `scripts/generate_module_docs.py` reads the snake_case keywords.
+
 The `_add_tool()` helper applies `READ_ONLY_ANNOTATIONS` by default. **Override for any tool that creates, modifies, deletes, or triggers actions.**
 
 | Tool Type | readOnlyHint | destructiveHint | idempotentHint | Example |
@@ -484,7 +486,7 @@ This module provides tools for accessing and managing CrowdStrike Falcon hosts.
 """
 from typing import Any
 
-from mcp.server import FastMCP
+from mcp.server import MCPServer
 from pydantic import Field
 
 from falcon_mcp.common.logging import get_logger
@@ -496,7 +498,7 @@ logger = get_logger(__name__)
 class HostsModule(BaseModule):
     """Module for accessing and managing CrowdStrike Falcon hosts."""
 
-    def register_tools(self, server: FastMCP) -> None:
+    def register_tools(self, server: MCPServer) -> None:
         """Register tools with the MCP server.
 
         Args:

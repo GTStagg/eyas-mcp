@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import MagicMock
 
-from mcp.server import FastMCP
+from mcp.server import MCPServer
 from mcp.types import ToolAnnotations
 
 from falcon_mcp.client import FalconClient
@@ -19,7 +19,7 @@ class TestModules(unittest.TestCase):
         self.mock_client = MagicMock(spec=FalconClient)
 
         # Create a mock server
-        self.mock_server = MagicMock(spec=FastMCP)
+        self.mock_server = MagicMock(spec=MCPServer)
 
         # Create the module
         self.module = module_class(self.mock_client)

@@ -12,7 +12,7 @@ class TestStreamableHttpTransport(unittest.TestCase):
     """Test cases for streamable-http transport."""
 
     @patch("falcon_mcp.server.FalconClient")
-    @patch("falcon_mcp.server.FastMCP")
+    @patch("falcon_mcp.server.MCPServer")
     @patch("falcon_mcp.server.uvicorn")
     @patch("falcon_mcp.server.strip_trailing_slash_middleware", side_effect=lambda app: app)
     @patch("falcon_mcp.server.normalize_content_type_middleware", side_effect=lambda app: app)
@@ -50,7 +50,7 @@ class TestStreamableHttpTransport(unittest.TestCase):
         mock_server_instance.streamable_http_app.assert_called_once()
 
     @patch("falcon_mcp.server.FalconClient")
-    @patch("falcon_mcp.server.FastMCP")
+    @patch("falcon_mcp.server.MCPServer")
     @patch("falcon_mcp.server.uvicorn")
     def test_streamable_http_with_stateless_http_enabled(
         self,
@@ -72,18 +72,18 @@ class TestStreamableHttpTransport(unittest.TestCase):
         # Create server with stateless_http enabled
         server = FalconMCPServer(stateless_http=True)
 
-        # Verify FastMCP was initialized with stateless_http=True
-        call_kwargs = mock_fastmcp.call_args[1]
-        self.assertTrue(call_kwargs["stateless_http"])
-
         # Test streamable-http transport
         server.run("streamable-http")
 
-        # Verify streamable_http_app was called (without stateless_http param)
+        # Stateless mode is a setting of the app, not the server constructor
         mock_server_instance.streamable_http_app.assert_called_once()
+        self.assertIs(
+            mock_server_instance.streamable_http_app.call_args.kwargs["stateless_http"],
+            True,
+        )
 
     @patch("falcon_mcp.server.FalconClient")
-    @patch("falcon_mcp.server.FastMCP")
+    @patch("falcon_mcp.server.MCPServer")
     @patch("falcon_mcp.server.uvicorn")
     def test_streamable_http_with_stateless_http_disabled(
         self,
@@ -105,18 +105,18 @@ class TestStreamableHttpTransport(unittest.TestCase):
         # Create server without stateless_http (defaults to False)
         server = FalconMCPServer()
 
-        # Verify FastMCP was initialized with stateless_http=False
-        call_kwargs = mock_fastmcp.call_args[1]
-        self.assertFalse(call_kwargs["stateless_http"])
-
         # Test streamable-http transport
         server.run("streamable-http")
 
-        # Verify streamable_http_app was called (without stateless_http param)
+        # Stateless mode is a setting of the app, not the server constructor
         mock_server_instance.streamable_http_app.assert_called_once()
+        self.assertIs(
+            mock_server_instance.streamable_http_app.call_args.kwargs["stateless_http"],
+            False,
+        )
 
     @patch("falcon_mcp.server.FalconClient")
-    @patch("falcon_mcp.server.FastMCP")
+    @patch("falcon_mcp.server.MCPServer")
     @patch("falcon_mcp.server.uvicorn")
     def test_sse_transport_with_stateless_http_enabled(
         self,
@@ -138,18 +138,15 @@ class TestStreamableHttpTransport(unittest.TestCase):
         # Create server with stateless_http enabled
         server = FalconMCPServer(stateless_http=True)
 
-        # Verify FastMCP was initialized with stateless_http=True
-        call_kwargs = mock_fastmcp.call_args[1]
-        self.assertTrue(call_kwargs["stateless_http"])
-
         # Test sse transport
         server.run("sse")
 
-        # Verify sse_app was called (without stateless_http param)
+        # SSE has no stateless mode
         mock_server_instance.sse_app.assert_called_once()
+        self.assertNotIn("stateless_http", mock_server_instance.sse_app.call_args.kwargs)
 
     @patch("falcon_mcp.server.FalconClient")
-    @patch("falcon_mcp.server.FastMCP")
+    @patch("falcon_mcp.server.MCPServer")
     @patch("falcon_mcp.server.uvicorn")
     def test_sse_transport_with_stateless_http_disabled(
         self,
@@ -171,18 +168,15 @@ class TestStreamableHttpTransport(unittest.TestCase):
         # Create server without stateless_http (defaults to False)
         server = FalconMCPServer()
 
-        # Verify FastMCP was initialized with stateless_http=False
-        call_kwargs = mock_fastmcp.call_args[1]
-        self.assertFalse(call_kwargs["stateless_http"])
-
         # Test sse transport
         server.run("sse")
 
-        # Verify sse_app was called (without stateless_http param)
+        # SSE has no stateless mode
         mock_server_instance.sse_app.assert_called_once()
+        self.assertNotIn("stateless_http", mock_server_instance.sse_app.call_args.kwargs)
 
     @patch("falcon_mcp.server.FalconClient")
-    @patch("falcon_mcp.server.FastMCP")
+    @patch("falcon_mcp.server.MCPServer")
     @patch("falcon_mcp.server.uvicorn")
     @patch("falcon_mcp.server.strip_trailing_slash_middleware", side_effect=lambda app: app)
     @patch("falcon_mcp.server.normalize_content_type_middleware", side_effect=lambda app: app)
@@ -220,7 +214,7 @@ class TestStreamableHttpTransport(unittest.TestCase):
         )
 
     @patch("falcon_mcp.server.FalconClient")
-    @patch("falcon_mcp.server.FastMCP")
+    @patch("falcon_mcp.server.MCPServer")
     def test_non_streamable_http_transport_unchanged(
         self,
         mock_fastmcp,
@@ -248,7 +242,7 @@ class TestStreamableHttpTransport(unittest.TestCase):
         mock_server_instance.streamable_http_app.assert_not_called()
 
     @patch("falcon_mcp.server.FalconClient")
-    @patch("falcon_mcp.server.FastMCP")
+    @patch("falcon_mcp.server.MCPServer")
     @patch("falcon_mcp.server.uvicorn")
     @patch("falcon_mcp.server.strip_trailing_slash_middleware", side_effect=lambda app: app)
     @patch("falcon_mcp.server.normalize_content_type_middleware", side_effect=lambda app: app)
@@ -286,7 +280,7 @@ class TestStreamableHttpTransport(unittest.TestCase):
         )
 
     @patch("falcon_mcp.server.FalconClient")
-    @patch("falcon_mcp.server.FastMCP")
+    @patch("falcon_mcp.server.MCPServer")
     @patch("falcon_mcp.server.uvicorn")
     @patch("falcon_mcp.server.strip_trailing_slash_middleware", side_effect=lambda app: app)
     @patch("falcon_mcp.server.normalize_content_type_middleware", side_effect=lambda app: app)

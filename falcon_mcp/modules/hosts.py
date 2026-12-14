@@ -10,10 +10,10 @@ from collections.abc import Callable
 from textwrap import dedent
 from typing import Any, Literal
 
-from mcp.server import FastMCP
-from mcp.server.fastmcp.resources import TextResource
+from mcp.server import MCPServer
+from mcp.server.mcpserver.resources import TextResource
 from mcp.types import ToolAnnotations
-from pydantic import AnyUrl, Field
+from pydantic import Field
 
 from falcon_mcp.common.errors import (
     _format_error_response,
@@ -174,7 +174,7 @@ def _has_prefix(tag: str, prefix: str) -> bool:
 class HostsModule(BaseModule):
     """Module for accessing and managing CrowdStrike Falcon hosts/devices."""
 
-    def register_tools(self, server: FastMCP) -> None:
+    def register_tools(self, server: MCPServer) -> None:
         """Register tools with the MCP server.
 
         Args:
@@ -198,10 +198,10 @@ class HostsModule(BaseModule):
             method=self.manage_host_grouping_tags,
             name="manage_host_grouping_tags",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=True,
-                idempotentHint=True,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=True,
+                idempotent_hint=True,
+                open_world_hint=True,
             ),
         )
 
@@ -210,10 +210,10 @@ class HostsModule(BaseModule):
             method=self.contain_hosts,
             name="contain_hosts",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=True,
-                idempotentHint=True,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=True,
+                idempotent_hint=True,
+                open_world_hint=True,
             ),
         )
 
@@ -222,10 +222,10 @@ class HostsModule(BaseModule):
             method=self.lift_host_containment,
             name="lift_host_containment",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=False,
-                idempotentHint=True,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=False,
+                idempotent_hint=True,
+                open_world_hint=True,
             ),
         )
 
@@ -246,10 +246,10 @@ class HostsModule(BaseModule):
             method=self.create_containment_allowlist_rules,
             name="create_containment_allowlist_rules",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=False,
-                idempotentHint=True,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=False,
+                idempotent_hint=True,
+                open_world_hint=True,
             ),
         )
 
@@ -258,10 +258,10 @@ class HostsModule(BaseModule):
             method=self.update_containment_allowlist_labels,
             name="update_containment_allowlist_labels",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=False,
-                idempotentHint=True,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=False,
+                idempotent_hint=True,
+                open_world_hint=True,
             ),
         )
 
@@ -270,10 +270,10 @@ class HostsModule(BaseModule):
             method=self.delete_containment_allowlist_rules,
             name="delete_containment_allowlist_rules",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=True,
-                idempotentHint=True,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=True,
+                idempotent_hint=True,
+                open_world_hint=True,
             ),
         )
 
@@ -300,10 +300,10 @@ class HostsModule(BaseModule):
             method=self.hide_hosts,
             name="hide_hosts",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=True,
-                idempotentHint=True,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=True,
+                idempotent_hint=True,
+                open_world_hint=True,
             ),
         )
 
@@ -312,10 +312,10 @@ class HostsModule(BaseModule):
             method=self.unhide_hosts,
             name="unhide_hosts",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=False,
-                idempotentHint=True,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=False,
+                idempotent_hint=True,
+                open_world_hint=True,
             ),
         )
 
@@ -324,21 +324,21 @@ class HostsModule(BaseModule):
             method=self.delete_hosts,
             name="delete_hosts",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=True,
-                idempotentHint=True,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=True,
+                idempotent_hint=True,
+                open_world_hint=True,
             ),
         )
 
-    def register_resources(self, server: FastMCP) -> None:
+    def register_resources(self, server: MCPServer) -> None:
         """Register resources with the MCP server.
 
         Args:
             server: MCP server instance
         """
         search_hosts_fql_resource = TextResource(
-            uri=AnyUrl("falcon://hosts/search/fql-guide"),
+            uri="falcon://hosts/search/fql-guide",
             name="falcon_search_hosts_fql_guide",
             description="Contains the guide for the `filter` param of the `falcon_search_hosts` tool.",
             text=SEARCH_HOSTS_FQL_DOCUMENTATION,

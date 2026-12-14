@@ -5,10 +5,15 @@
 
 ## Unreleased
 
+### Dependencies
+
+* **mcp:** moves to the MCP Python SDK 2.x (`mcp>=2.3.0,<3`). Clients see the same tools, resources, annotations and results, and 2025-era clients keep connecting over stdio and Streamable HTTP. Unknown JSON-RPC methods now return -32601 (method not found), an unknown resource returns -32602 instead of 0, and the empty `experimental` capability is no longer sent. The SDK now pulls in `httpx2`, `mcp-types`, `opentelemetry-api` and `truststore` and no longer needs `httpx`, `httpx-sse` or `pydantic-settings`
+
 ### Bug Fixes
 
 * **http:** the API key check compares the `x-api-key` header's raw bytes with the UTF-8 encoded key, so a key with non-ASCII characters is accepted when a client sends it as UTF-8. Before, Starlette's latin-1 decoding made the correct key fail and the same characters sent as latin-1 pass. A key that can't be encoded now fails when the server starts
 * **http:** a `Content-Type` header that isn't valid UTF-8 is passed through instead of returning HTTP 500
+* **http:** requests up to 48 MiB are accepted over Streamable HTTP and SSE. The SDK's 4 MiB limit rejected `falcon_upload_sandbox_sample` and Message Center attachments above about 3 MB with HTTP 413, because tool calls carry files base64-encoded
 
 ## 0.23.0 (2026-11-18)
 

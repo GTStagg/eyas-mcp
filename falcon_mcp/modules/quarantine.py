@@ -7,10 +7,10 @@ quarantine actions during triage and remediation workflows.
 
 from typing import Any
 
-from mcp.server import FastMCP
-from mcp.server.fastmcp.resources import TextResource
+from mcp.server import MCPServer
+from mcp.server.mcpserver.resources import TextResource
 from mcp.types import ToolAnnotations
-from pydantic import AnyUrl, Field
+from pydantic import Field
 
 from falcon_mcp.common.errors import _format_error_response
 from falcon_mcp.common.logging import get_logger
@@ -25,7 +25,7 @@ VALID_RESTORE_ACTIONS = {"release", "unrelease"}
 class QuarantineModule(BaseModule):
     """Module for investigating and managing Falcon quarantine records."""
 
-    def register_tools(self, server: FastMCP) -> None:
+    def register_tools(self, server: MCPServer) -> None:
         """Register tools with the MCP server.
 
         Args:
@@ -46,10 +46,10 @@ class QuarantineModule(BaseModule):
             method=self.update_quarantined_files,
             name="update_quarantined_files",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=True,
-                idempotentHint=False,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=True,
+                idempotent_hint=False,
+                open_world_hint=True,
             ),
         )
         self._add_tool(
@@ -57,21 +57,21 @@ class QuarantineModule(BaseModule):
             method=self.delete_quarantined_files,
             name="delete_quarantined_files",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=True,
-                idempotentHint=True,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=True,
+                idempotent_hint=True,
+                open_world_hint=True,
             ),
         )
 
-    def register_resources(self, server: FastMCP) -> None:
+    def register_resources(self, server: MCPServer) -> None:
         """Register resources with the MCP server.
 
         Args:
             server: MCP server instance
         """
         search_quarantined_files_fql_resource = TextResource(
-            uri=AnyUrl("falcon://quarantine/files/search/fql-guide"),
+            uri="falcon://quarantine/files/search/fql-guide",
             name="falcon_search_quarantined_files_fql_guide",
             description="Contains the guide for the `filter` param of quarantine search and filter-based action tools.",
             text=SEARCH_QUARANTINED_FILES_FQL_DOCUMENTATION,

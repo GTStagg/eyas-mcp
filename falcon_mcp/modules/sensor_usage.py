@@ -6,9 +6,9 @@ This module provides tools for accessing CrowdStrike Falcon sensor usage data.
 
 from typing import Any
 
-from mcp.server import FastMCP
-from mcp.server.fastmcp.resources import TextResource
-from pydantic import AnyUrl, Field
+from mcp.server import MCPServer
+from mcp.server.mcpserver.resources import TextResource
+from pydantic import Field
 
 from falcon_mcp.common.errors import handle_api_response
 from falcon_mcp.common.logging import get_logger
@@ -22,7 +22,7 @@ logger = get_logger(__name__)
 class SensorUsageModule(BaseModule):
     """Module for accessing CrowdStrike Falcon sensor usage data."""
 
-    def register_tools(self, server: FastMCP) -> None:
+    def register_tools(self, server: MCPServer) -> None:
         """Register tools with the MCP server.
 
         Args:
@@ -35,14 +35,14 @@ class SensorUsageModule(BaseModule):
             name="search_sensor_usage",
         )
 
-    def register_resources(self, server: FastMCP) -> None:
+    def register_resources(self, server: MCPServer) -> None:
         """Register resources with the MCP server.
 
         Args:
             server: MCP server instance
         """
         search_sensor_usage_fql_resource = TextResource(
-            uri=AnyUrl("falcon://sensor-usage/weekly/fql-guide"),
+            uri="falcon://sensor-usage/weekly/fql-guide",
             name="falcon_search_sensor_usage_fql_guide",
             description="Contains the guide for the `filter` param of the `falcon_search_sensor_usage` tool.",
             text=SEARCH_SENSOR_USAGE_FQL_DOCUMENTATION,

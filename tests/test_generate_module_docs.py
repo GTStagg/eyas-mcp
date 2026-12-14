@@ -260,8 +260,8 @@ class TestExtractRegisteredToolNames(unittest.TestCase):
         self.assertIn("list_cloud_insight_definitions", names)
 
     def test_mixin_tools_registered_on_live_module(self):
-        from mcp.server.fastmcp import FastMCP
-        server = FastMCP("test")
+        from mcp.server.mcpserver import MCPServer
+        server = MCPServer("test")
         module = self.cloud_cls(None)
         module.register_tools(server)
         self.assertIn("falcon_search_cloud_insights", module.tools)
@@ -310,8 +310,8 @@ class TestExtractResourceInfo(unittest.TestCase):
         self.assertIn("falcon://cloud/cloud-insights/fql-guide", uris)
 
     def test_mixin_resource_registered_at_runtime(self):
-        from mcp.server.fastmcp import FastMCP
-        server = FastMCP("test")
+        from mcp.server.mcpserver import MCPServer
+        server = MCPServer("test")
         module = self.cloud_cls(None)
         module.register_resources(server)
         self.assertIn("falcon://cloud/cloud-insights/fql-guide", module.resources)

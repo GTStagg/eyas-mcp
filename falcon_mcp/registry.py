@@ -123,9 +123,9 @@ def get_tool_module_map() -> dict[str, str]:
         Dict mapping prefixed tool names to module names
     """
     # Imported here to keep registry out of the modules -> BaseModule -> client cycle.
-    from mcp.server.fastmcp import FastMCP
+    from mcp.server.mcpserver import MCPServer
 
-    scratch = FastMCP("tool-name-probe")
+    scratch = MCPServer("tool-name-probe")
     mapping: dict[str, str] = {}
     for module_name, module_class in get_available_modules().items():
         module = module_class(None)  # type: ignore[arg-type]

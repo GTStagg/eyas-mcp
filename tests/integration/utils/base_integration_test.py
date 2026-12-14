@@ -13,7 +13,7 @@ from pydantic.fields import FieldInfo
 def resolve_field_defaults(method: Callable, kwargs: dict[str, Any]) -> dict[str, Any]:
     """Resolve Pydantic Field defaults for method parameters.
 
-    When calling module methods directly (not through FastMCP), Field()
+    When calling module methods directly (not through MCPServer), Field()
     default values are not resolved automatically. This helper inspects
     the method signature and resolves any Field() defaults for parameters
     not explicitly provided.
@@ -787,7 +787,7 @@ class BaseIntegrationTest:
     def call_method(self, method: Callable[..., Any], **kwargs: Any) -> Any:
         """Call a module method with resolved Pydantic Field defaults.
 
-        When calling module methods directly (not through FastMCP), Field()
+        When calling module methods directly (not through MCPServer), Field()
         default values are not resolved automatically. This helper ensures
         Field defaults are properly resolved before calling the method.
 

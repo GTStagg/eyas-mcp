@@ -13,10 +13,10 @@ product:'data-protection'. For EDD scan results, use falcon_search_ngsiem with
 
 from typing import Any
 
-from mcp.server import FastMCP
-from mcp.server.fastmcp.resources import TextResource
+from mcp.server import MCPServer
+from mcp.server.mcpserver.resources import TextResource
 from mcp.types import ToolAnnotations
-from pydantic import AnyUrl, Field
+from pydantic import Field
 
 from falcon_mcp.common.errors import _format_error_response
 from falcon_mcp.modules.base import BaseModule
@@ -262,7 +262,7 @@ class DataSecurityModule(BaseModule):
             )
         return None
 
-    def register_tools(self, server: FastMCP) -> None:
+    def register_tools(self, server: MCPServer) -> None:
         """Register tools with the MCP server."""
         # --- Search & get (read-only) ---
         self._add_tool(
@@ -282,10 +282,10 @@ class DataSecurityModule(BaseModule):
             method=self.create_data_security_entity,
             name="create_data_security_entity",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=True,
-                idempotentHint=False,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=True,
+                idempotent_hint=False,
+                open_world_hint=True,
             ),
         )
         self._add_tool(
@@ -293,19 +293,19 @@ class DataSecurityModule(BaseModule):
             method=self.update_data_security_entity,
             name="update_data_security_entity",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=True,
-                idempotentHint=True,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=True,
+                idempotent_hint=True,
+                open_world_hint=True,
             ),
         )
 
-    def register_resources(self, server: FastMCP) -> None:
+    def register_resources(self, server: MCPServer) -> None:
         """Register resources with the MCP server."""
         self._add_resource(
             server,
             TextResource(
-                uri=AnyUrl("falcon://data-security/classifications/fql-guide"),
+                uri="falcon://data-security/classifications/fql-guide",
                 name="falcon_search_data_security_classifications_fql_guide",
                 description="Contains the guide for the `filter` param of the `falcon_search_data_security_entities` tool with `entity_type='classification'`.",
                 text=SEARCH_CLASSIFICATIONS_FQL_DOCUMENTATION,
@@ -314,7 +314,7 @@ class DataSecurityModule(BaseModule):
         self._add_resource(
             server,
             TextResource(
-                uri=AnyUrl("falcon://data-security/policies/fql-guide"),
+                uri="falcon://data-security/policies/fql-guide",
                 name="falcon_search_data_security_policies_fql_guide",
                 description="Contains the guide for the `filter` param of the `falcon_search_data_security_entities` tool with `entity_type='policy'`.",
                 text=SEARCH_POLICIES_FQL_DOCUMENTATION,
@@ -323,7 +323,7 @@ class DataSecurityModule(BaseModule):
         self._add_resource(
             server,
             TextResource(
-                uri=AnyUrl("falcon://data-security/content-patterns/fql-guide"),
+                uri="falcon://data-security/content-patterns/fql-guide",
                 name="falcon_search_data_security_content_patterns_fql_guide",
                 description="Contains the guide for the `filter` param of the `falcon_search_data_security_entities` tool with `entity_type='content_pattern'`.",
                 text=SEARCH_CONTENT_PATTERNS_FQL_DOCUMENTATION,
@@ -332,7 +332,7 @@ class DataSecurityModule(BaseModule):
         self._add_resource(
             server,
             TextResource(
-                uri=AnyUrl("falcon://data-security/cloud-applications/fql-guide"),
+                uri="falcon://data-security/cloud-applications/fql-guide",
                 name="falcon_search_data_security_cloud_applications_fql_guide",
                 description="Contains the guide for the `filter` param of the `falcon_search_data_security_entities` tool with `entity_type='cloud_application'`.",
                 text=SEARCH_CLOUD_APPLICATIONS_FQL_DOCUMENTATION,
@@ -341,7 +341,7 @@ class DataSecurityModule(BaseModule):
         self._add_resource(
             server,
             TextResource(
-                uri=AnyUrl("falcon://data-security/enterprise-accounts/fql-guide"),
+                uri="falcon://data-security/enterprise-accounts/fql-guide",
                 name="falcon_search_data_security_enterprise_accounts_fql_guide",
                 description="Contains the guide for the `filter` param of the `falcon_search_data_security_entities` tool with `entity_type='enterprise_account'`.",
                 text=SEARCH_ENTERPRISE_ACCOUNTS_FQL_DOCUMENTATION,
@@ -350,7 +350,7 @@ class DataSecurityModule(BaseModule):
         self._add_resource(
             server,
             TextResource(
-                uri=AnyUrl("falcon://data-security/web-locations/fql-guide"),
+                uri="falcon://data-security/web-locations/fql-guide",
                 name="falcon_search_data_security_web_locations_fql_guide",
                 description="Contains the guide for the `filter` param of the `falcon_search_data_security_entities` tool with `entity_type='web_location'`.",
                 text=SEARCH_WEB_LOCATIONS_FQL_DOCUMENTATION,
@@ -359,7 +359,7 @@ class DataSecurityModule(BaseModule):
         self._add_resource(
             server,
             TextResource(
-                uri=AnyUrl("falcon://data-security/local-applications/fql-guide"),
+                uri="falcon://data-security/local-applications/fql-guide",
                 name="falcon_search_data_security_local_applications_fql_guide",
                 description="Contains the guide for the `filter` param of the `falcon_search_data_security_entities` tool with `entity_type='local_application'`.",
                 text=SEARCH_LOCAL_APPLICATIONS_FQL_DOCUMENTATION,
@@ -368,7 +368,7 @@ class DataSecurityModule(BaseModule):
         self._add_resource(
             server,
             TextResource(
-                uri=AnyUrl("falcon://data-security/local-application-groups/fql-guide"),
+                uri="falcon://data-security/local-application-groups/fql-guide",
                 name="falcon_search_data_security_local_application_groups_fql_guide",
                 description="Contains the guide for the `filter` param of the `falcon_search_data_security_entities` tool with `entity_type='local_application_group'`.",
                 text=SEARCH_LOCAL_APPLICATION_GROUPS_FQL_DOCUMENTATION,
@@ -377,7 +377,7 @@ class DataSecurityModule(BaseModule):
         self._add_resource(
             server,
             TextResource(
-                uri=AnyUrl("falcon://data-security/sensitivity-labels/fql-guide"),
+                uri="falcon://data-security/sensitivity-labels/fql-guide",
                 name="falcon_search_data_security_sensitivity_labels_fql_guide",
                 description="Contains the guide for the `filter` param of the `falcon_search_data_security_entities` tool with `entity_type='sensitivity_label'`.",
                 text=SEARCH_SENSITIVITY_LABELS_FQL_DOCUMENTATION,
@@ -386,7 +386,7 @@ class DataSecurityModule(BaseModule):
         self._add_resource(
             server,
             TextResource(
-                uri=AnyUrl("falcon://data-security/file-types/fql-guide"),
+                uri="falcon://data-security/file-types/fql-guide",
                 name="falcon_search_data_security_file_types_fql_guide",
                 description="Contains the guide for the `filter` param of the `falcon_search_data_security_entities` tool with `entity_type='file_type'`.",
                 text=SEARCH_FILE_TYPES_FQL_DOCUMENTATION,
@@ -397,7 +397,7 @@ class DataSecurityModule(BaseModule):
         self._add_resource(
             server,
             TextResource(
-                uri=AnyUrl("falcon://data-security/entities/model-guide"),
+                uri="falcon://data-security/entities/model-guide",
                 name="falcon_data_security_entity_model",
                 description="Data Security entity relationship model. Shows how Policies reference Classifications, which combine Content Patterns, File Types, Web Origins, Sensitivity Labels, and Rules.",
                 text=DATA_MODEL_DOCUMENTATION,
@@ -406,7 +406,7 @@ class DataSecurityModule(BaseModule):
         self._add_resource(
             server,
             TextResource(
-                uri=AnyUrl("falcon://data-security/agent/behavioral-guide"),
+                uri="falcon://data-security/agent/behavioral-guide",
                 name="falcon_data_security_behavioral_guide",
                 description="Behavioral guidance for working with Data Security entities: domain context and operational rules.",
                 text=WORKFLOW_GUIDE_DOCUMENTATION,

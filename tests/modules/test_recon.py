@@ -361,7 +361,7 @@ class TestReconModule(TestModules):
 
     def test_limit_max_enforced_by_field(self):
         """Verify limit=500 is accepted (max) and limit=0 would be caught by Field ge=1."""
-        # We can't directly test Pydantic validation at the unit level without FastMCP,
+        # We can't directly test Pydantic validation at the unit level without MCPServer,
         # but we verify the normal path with limit=500 reaches the API correctly.
         self.mock_client.command.return_value = {
             "status_code": 200,

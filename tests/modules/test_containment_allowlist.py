@@ -55,10 +55,10 @@ class TestContainmentAllowlist(TestModules):
                 self.assert_tool_annotations(
                     name,
                     ToolAnnotations(
-                        readOnlyHint=False,
-                        destructiveHint=destructive,
-                        idempotentHint=True,
-                        openWorldHint=True,
+                        read_only_hint=False,
+                        destructive_hint=destructive,
+                        idempotent_hint=True,
+                        open_world_hint=True,
                     ),
                 )
 

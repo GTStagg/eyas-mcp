@@ -712,10 +712,10 @@ class TestBaseModule(TestModules):
     def test_add_tool_passes_custom_annotations(self):
         """Test that _add_tool passes through custom annotations when provided."""
         custom_annotations = ToolAnnotations(
-            readOnlyHint=False,
-            destructiveHint=True,
-            idempotentHint=False,
-            openWorldHint=True,
+            read_only_hint=False,
+            destructive_hint=True,
+            idempotent_hint=False,
+            open_world_hint=True,
         )
 
         self.module._add_tool(

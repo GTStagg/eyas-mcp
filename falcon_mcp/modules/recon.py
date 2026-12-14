@@ -8,9 +8,9 @@ monitoring rules, and exposed-data records.
 from textwrap import dedent
 from typing import Any, Literal
 
-from mcp.server import FastMCP
-from mcp.server.fastmcp.resources import TextResource
-from pydantic import AnyUrl, Field
+from mcp.server import MCPServer
+from mcp.server.mcpserver.resources import TextResource
+from pydantic import Field
 
 from falcon_mcp.common.errors import handle_api_response
 from falcon_mcp.common.logging import get_logger
@@ -43,7 +43,7 @@ ReconAggregateType = Literal[
 class ReconModule(BaseModule):
     """Module for accessing Falcon Intelligence Recon notifications and monitoring data."""
 
-    def register_tools(self, server: FastMCP) -> None:
+    def register_tools(self, server: MCPServer) -> None:
         """Register tools with the MCP server.
 
         Args:
@@ -85,7 +85,7 @@ class ReconModule(BaseModule):
             name="preview_recon_rule",
         )
 
-    def register_resources(self, server: FastMCP) -> None:
+    def register_resources(self, server: MCPServer) -> None:
         """Register resources with the MCP server.
 
         Args:
@@ -94,7 +94,7 @@ class ReconModule(BaseModule):
         self._add_resource(
             server,
             TextResource(
-                uri=AnyUrl("falcon://recon/notifications/search/fql-guide"),
+                uri="falcon://recon/notifications/search/fql-guide",
                 name="falcon_search_recon_notifications_fql_guide",
                 description=(
                     "Contains the guide for the `filter` param of the "
@@ -107,7 +107,7 @@ class ReconModule(BaseModule):
         self._add_resource(
             server,
             TextResource(
-                uri=AnyUrl("falcon://recon/rules/search/fql-guide"),
+                uri="falcon://recon/rules/search/fql-guide",
                 name="falcon_search_recon_rules_fql_guide",
                 description=(
                     "Contains the guide for the `filter` param of the "
@@ -120,7 +120,7 @@ class ReconModule(BaseModule):
         self._add_resource(
             server,
             TextResource(
-                uri=AnyUrl("falcon://recon/exposed-data-records/search/fql-guide"),
+                uri="falcon://recon/exposed-data-records/search/fql-guide",
                 name="falcon_search_recon_exposed_data_records_fql_guide",
                 description=(
                     "Contains the guide for the `filter` param of the "
@@ -133,7 +133,7 @@ class ReconModule(BaseModule):
         self._add_resource(
             server,
             TextResource(
-                uri=AnyUrl("falcon://recon/notifications/aggregate-guide"),
+                uri="falcon://recon/notifications/aggregate-guide",
                 name="falcon_aggregate_recon_notifications_guide",
                 description=(
                     "Contains the aggregatable fields and usage guide for the "
@@ -146,7 +146,7 @@ class ReconModule(BaseModule):
         self._add_resource(
             server,
             TextResource(
-                uri=AnyUrl("falcon://recon/exposed-data-records/aggregate-guide"),
+                uri="falcon://recon/exposed-data-records/aggregate-guide",
                 name="falcon_aggregate_recon_exposed_data_records_guide",
                 description=(
                     "Contains the aggregatable fields and usage guide for the "
@@ -159,7 +159,7 @@ class ReconModule(BaseModule):
         self._add_resource(
             server,
             TextResource(
-                uri=AnyUrl("falcon://recon/rules/preview-guide"),
+                uri="falcon://recon/rules/preview-guide",
                 name="falcon_preview_recon_rule_guide",
                 description=(
                     "Contains the rule-filter dialect, valid topics, and lookback values "

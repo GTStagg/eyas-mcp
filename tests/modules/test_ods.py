@@ -66,10 +66,10 @@ class TestOdsModule(TestModules):
                 self.assert_tool_annotations(
                     name,
                     ToolAnnotations(
-                        readOnlyHint=False,
-                        destructiveHint=destructive,
-                        idempotentHint=name != "falcon_start_ods_scan",
-                        openWorldHint=True,
+                        read_only_hint=False,
+                        destructive_hint=destructive,
+                        idempotent_hint=name != "falcon_start_ods_scan",
+                        open_world_hint=True,
                     ),
                 )
 

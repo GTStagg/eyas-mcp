@@ -10,10 +10,10 @@ import re
 import unicodedata
 from typing import Any
 
-from mcp.server import FastMCP
-from mcp.server.fastmcp.resources import TextResource
+from mcp.server import MCPServer
+from mcp.server.mcpserver.resources import TextResource
 from mcp.types import ToolAnnotations
-from pydantic import AnyUrl, Field
+from pydantic import Field
 
 from falcon_mcp.common.errors import _format_error_response
 from falcon_mcp.common.logging import get_logger
@@ -64,7 +64,7 @@ def _clean_comment(comment: Any) -> str | None:
 class CustomIOAModule(BaseModule):
     """Module for managing Custom IOA behavioral rules and rule groups."""
 
-    def register_tools(self, server: FastMCP) -> None:
+    def register_tools(self, server: MCPServer) -> None:
         """Register tools with the MCP server.
 
         Args:
@@ -93,10 +93,10 @@ class CustomIOAModule(BaseModule):
             method=self.create_ioa_rule_group,
             name="create_ioa_rule_group",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=False,
-                idempotentHint=False,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=False,
+                idempotent_hint=False,
+                open_world_hint=True,
             ),
         )
 
@@ -105,10 +105,10 @@ class CustomIOAModule(BaseModule):
             method=self.update_ioa_rule_group,
             name="update_ioa_rule_group",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=True,
-                idempotentHint=True,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=True,
+                idempotent_hint=True,
+                open_world_hint=True,
             ),
         )
 
@@ -117,10 +117,10 @@ class CustomIOAModule(BaseModule):
             method=self.delete_ioa_rule_groups,
             name="delete_ioa_rule_groups",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=True,
-                idempotentHint=True,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=True,
+                idempotent_hint=True,
+                open_world_hint=True,
             ),
         )
 
@@ -129,10 +129,10 @@ class CustomIOAModule(BaseModule):
             method=self.create_ioa_rule,
             name="create_ioa_rule",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=False,
-                idempotentHint=False,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=False,
+                idempotent_hint=False,
+                open_world_hint=True,
             ),
         )
 
@@ -141,10 +141,10 @@ class CustomIOAModule(BaseModule):
             method=self.update_ioa_rule,
             name="update_ioa_rule",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=True,
-                idempotentHint=True,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=True,
+                idempotent_hint=True,
+                open_world_hint=True,
             ),
         )
 
@@ -153,21 +153,21 @@ class CustomIOAModule(BaseModule):
             method=self.delete_ioa_rules,
             name="delete_ioa_rules",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=True,
-                idempotentHint=True,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=True,
+                idempotent_hint=True,
+                open_world_hint=True,
             ),
         )
 
-    def register_resources(self, server: FastMCP) -> None:
+    def register_resources(self, server: MCPServer) -> None:
         """Register resources with the MCP server.
 
         Args:
             server: MCP server instance
         """
         search_rule_groups_fql_resource = TextResource(
-            uri=AnyUrl("falcon://custom-ioa/rule-groups/fql-guide"),
+            uri="falcon://custom-ioa/rule-groups/fql-guide",
             name="falcon_search_ioa_rule_groups_fql_guide",
             description="Contains the guide for the `filter` param of the `falcon_search_ioa_rule_groups` tool.",
             text=SEARCH_IOA_RULE_GROUPS_FQL_DOCUMENTATION,

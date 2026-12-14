@@ -11,10 +11,10 @@ from concurrent.futures import FIRST_EXCEPTION, Future, ThreadPoolExecutor, wait
 from textwrap import dedent
 from typing import Any, Literal
 
-from mcp.server import FastMCP
-from mcp.server.fastmcp.resources import TextResource
+from mcp.server import MCPServer
+from mcp.server.mcpserver.resources import TextResource
 from mcp.types import ToolAnnotations
-from pydantic import AnyUrl, Field
+from pydantic import Field
 
 from falcon_mcp.common.errors import _format_error_response, handle_api_response
 from falcon_mcp.common.logging import get_logger
@@ -55,7 +55,7 @@ class MembershipCheckError(Exception):
 class HostGroupsModule(BaseModule):
     """Module for managing CrowdStrike Falcon host groups and their membership."""
 
-    def register_tools(self, server: FastMCP) -> None:
+    def register_tools(self, server: MCPServer) -> None:
         """Register tools with the MCP server.
 
         Args:
@@ -90,10 +90,10 @@ class HostGroupsModule(BaseModule):
             method=self.create_host_group,
             name="create_host_group",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=False,
-                idempotentHint=False,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=False,
+                idempotent_hint=False,
+                open_world_hint=True,
             ),
         )
 
@@ -102,10 +102,10 @@ class HostGroupsModule(BaseModule):
             method=self.update_host_group,
             name="update_host_group",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=True,
-                idempotentHint=False,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=True,
+                idempotent_hint=False,
+                open_world_hint=True,
             ),
         )
 
@@ -114,10 +114,10 @@ class HostGroupsModule(BaseModule):
             method=self.delete_host_groups,
             name="delete_host_groups",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=True,
-                idempotentHint=True,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=True,
+                idempotent_hint=True,
+                open_world_hint=True,
             ),
         )
 
@@ -126,21 +126,21 @@ class HostGroupsModule(BaseModule):
             method=self.perform_host_group_action,
             name="perform_host_group_action",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=True,
-                idempotentHint=False,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=True,
+                idempotent_hint=False,
+                open_world_hint=True,
             ),
         )
 
-    def register_resources(self, server: FastMCP) -> None:
+    def register_resources(self, server: MCPServer) -> None:
         """Register resources with the MCP server.
 
         Args:
             server: MCP server instance
         """
         search_host_groups_fql_resource = TextResource(
-            uri=AnyUrl("falcon://host-groups/search/fql-guide"),
+            uri="falcon://host-groups/search/fql-guide",
             name="falcon_search_host_groups_fql_guide",
             description=(
                 "Contains the guide for the `filter` param of the "

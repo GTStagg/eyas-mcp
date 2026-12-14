@@ -11,7 +11,7 @@ from typing import Any, Callable
 
 import anyio
 from mcp import Resource
-from mcp.server import FastMCP
+from mcp.server import MCPServer
 from mcp.types import ToolAnnotations
 
 from falcon_mcp.client import FalconClient
@@ -27,10 +27,10 @@ logger = get_logger(__name__)
 
 # Default: read-only tool that talks to an external API
 READ_ONLY_ANNOTATIONS = ToolAnnotations(
-    readOnlyHint=True,
-    destructiveHint=False,
-    idempotentHint=True,
-    openWorldHint=True,
+    read_only_hint=True,
+    destructive_hint=False,
+    idempotent_hint=True,
+    open_world_hint=True,
 )
 
 
@@ -43,7 +43,7 @@ def offload_to_thread(method: Callable[..., Any]) -> Callable[..., Any]:
     `async def` that offloads via `anyio.to_thread.run_sync` lets a single
     server instance interleave concurrent Falcon calls.
 
-    FastMCP builds each tool's arg schema with `inspect.signature` (which follows
+    MCPServer builds each tool's arg schema with `inspect.signature` (which follows
     `functools.wraps`' `__wrapped__`), so the wrapper exposes the original
     handler's `Field(...)` parameters unchanged; but it detects async by
     inspecting the object directly (not `__wrapped__`), so the wrapper is awaited
@@ -94,14 +94,14 @@ class BaseModule(ABC):
         self.resources: list[str] = []  # List to track registered resources
 
     @abstractmethod
-    def register_tools(self, server: FastMCP) -> None:
+    def register_tools(self, server: MCPServer) -> None:
         """Register tools with the MCP server.
 
         Args:
             server: MCP server instance
         """
 
-    def register_resources(self, server: FastMCP) -> None:
+    def register_resources(self, server: MCPServer) -> None:
         """Register resources with the MCP Server.
 
         Args:
@@ -110,7 +110,7 @@ class BaseModule(ABC):
 
     def _add_tool(
         self,
-        server: FastMCP,
+        server: MCPServer,
         method: Callable[..., Any],
         name: str,
         annotations: ToolAnnotations | None = None,
@@ -133,14 +133,14 @@ class BaseModule(ABC):
         self.tools.append(prefixed_name)
         logger.debug("Added tool: %s", prefixed_name)
 
-    def _add_resource(self, server: FastMCP, resource: Resource) -> None:
+    def _add_resource(self, server: MCPServer, resource: Resource) -> None:
         """Add a resource to the MCP server and track it.
 
         Args:
             server: MCP server instance
             resource: Resource object
         """
-        # FastMCP expects its own Resource type, cast accordingly
+        # MCPServer expects its own Resource type, cast accordingly
         server.add_resource(resource=resource)  # type: ignore[arg-type]
 
         resource_uri = resource.uri

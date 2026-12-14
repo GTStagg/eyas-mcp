@@ -7,10 +7,10 @@ scheduled reports and scheduled searches.
 
 from typing import Any
 
-from mcp.server import FastMCP
-from mcp.server.fastmcp.resources import TextResource
+from mcp.server import MCPServer
+from mcp.server.mcpserver.resources import TextResource
 from mcp.types import ToolAnnotations
-from pydantic import AnyUrl, Field
+from pydantic import Field
 
 from falcon_mcp.common.errors import handle_api_response
 from falcon_mcp.common.utils import prepare_api_parameters
@@ -24,7 +24,7 @@ from falcon_mcp.resources.scheduled_reports import (
 class ScheduledReportsModule(BaseModule):
     """Module for accessing and managing CrowdStrike Falcon scheduled reports and searches."""
 
-    def register_tools(self, server: FastMCP) -> None:
+    def register_tools(self, server: MCPServer) -> None:
         """Register tools with the MCP server.
 
         Args:
@@ -42,10 +42,10 @@ class ScheduledReportsModule(BaseModule):
             method=self.launch_scheduled_report,
             name="launch_scheduled_report",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=False,
-                idempotentHint=False,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=False,
+                idempotent_hint=False,
+                open_world_hint=True,
             ),
         )
 
@@ -62,21 +62,21 @@ class ScheduledReportsModule(BaseModule):
             name="download_report_execution",
         )
 
-    def register_resources(self, server: FastMCP) -> None:
+    def register_resources(self, server: MCPServer) -> None:
         """Register resources with the MCP server.
 
         Args:
             server: MCP server instance
         """
         search_scheduled_reports_fql_resource = TextResource(
-            uri=AnyUrl("falcon://scheduled-reports/search/fql-guide"),
+            uri="falcon://scheduled-reports/search/fql-guide",
             name="falcon_search_scheduled_reports_fql_guide",
             description="Contains the guide for the `filter` param of the `falcon_search_scheduled_reports` tool.",
             text=SEARCH_SCHEDULED_REPORTS_FQL_DOCUMENTATION,
         )
 
         search_report_executions_fql_resource = TextResource(
-            uri=AnyUrl("falcon://scheduled-reports/executions/search/fql-guide"),
+            uri="falcon://scheduled-reports/executions/search/fql-guide",
             name="falcon_search_report_executions_fql_guide",
             description="Contains the guide for the `filter` param of the `falcon_search_report_executions` tool.",
             text=SEARCH_REPORT_EXECUTIONS_FQL_DOCUMENTATION,

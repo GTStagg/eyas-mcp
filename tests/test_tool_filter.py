@@ -12,6 +12,7 @@ from collections.abc import Coroutine
 from typing import Any, TypeVar
 from unittest.mock import MagicMock, patch
 
+from mcp.server.mcpserver import Context
 from mcp.types import ToolAnnotations
 
 from falcon_mcp import registry
@@ -38,17 +39,17 @@ _META_TOOLS = {
 }
 
 _MUTATING_ANNOTATIONS = ToolAnnotations(
-    readOnlyHint=False,
-    destructiveHint=True,
-    idempotentHint=True,
-    openWorldHint=True,
+    read_only_hint=False,
+    destructive_hint=True,
+    idempotent_hint=True,
+    open_world_hint=True,
 )
 
 _READ_ONLY_ANNOTATIONS = ToolAnnotations(
-    readOnlyHint=True,
-    destructiveHint=False,
-    idempotentHint=True,
-    openWorldHint=True,
+    read_only_hint=True,
+    destructive_hint=False,
+    idempotent_hint=True,
+    open_world_hint=True,
 )
 
 # Trailing punctuation is excluded so "…fql-guide." yields the bare URI.
@@ -657,7 +658,7 @@ class TestServerToolFiltering(unittest.TestCase):
 
     def _list_enabled_tools(self, server: FalconMCPServer) -> list[str]:
         tool = server.server._tool_manager._tools["falcon_list_enabled_tools"]
-        return run_async(tool.run({}))["tools"]
+        return run_async(tool.run({}, Context()))["tools"]
 
     def test_list_enabled_tools_is_exactly_the_served_module_tools(self, mock_client):
         """Regression guard for the falcon_list_modules bug: it reported every
@@ -689,7 +690,7 @@ class TestServerToolFiltering(unittest.TestCase):
     def test_list_enabled_tools_reports_a_matching_total(self, mock_client):
         server = self._server(mock_client, read_only=True)
         tool = server.server._tool_manager._tools["falcon_list_enabled_tools"]
-        result = run_async(tool.run({}))
+        result = run_async(tool.run({}, Context()))
         self.assertEqual(result["total"], len(result["tools"]))
         self.assertEqual(result["tools"], sorted(result["tools"]))
 
@@ -808,16 +809,16 @@ class TestDynamicModeToolFiltering(unittest.TestCase):
 
     def _search(self, server: FalconMCPServer, query: str = "") -> list[str]:
         tool = server.server._tool_manager._tools["falcon_search_tools"]
-        result = run_async(tool.run({"query": query, "limit": 100}))
+        result = run_async(tool.run({"query": query, "limit": 100}, Context()))
         return [entry["name"] for entry in result["results"]]
 
     def _list_enabled_tools(self, server: FalconMCPServer) -> list[str]:
         tool = server.server._tool_manager._tools["falcon_list_enabled_tools"]
-        return run_async(tool.run({}))["tools"]
+        return run_async(tool.run({}, Context()))["tools"]
 
     def _execute(self, server: FalconMCPServer, tool_name: str) -> Any:
         tool = server.server._tool_manager._tools["falcon_execute_tool"]
-        return run_async(tool.run({"tool_name": tool_name, "parameters": {}}))
+        return run_async(tool.run({"tool_name": tool_name, "parameters": {}}, Context()))
 
     def test_dynamic_mode_exposes_only_meta_tools(self, mock_client):
         server = self._dynamic_server(mock_client)
@@ -844,7 +845,7 @@ class TestDynamicModeToolFiltering(unittest.TestCase):
 
     def _by_module(self, server: FalconMCPServer) -> dict[str, list[str]]:
         tool = server.server._tool_manager._tools["falcon_list_enabled_tools"]
-        return run_async(tool.run({}))["by_module"]
+        return run_async(tool.run({}, Context()))["by_module"]
 
     def test_by_module_publishes_names_the_module_filter_accepts(self, mock_client):
         """Every published module name must return hits when passed as module=."""
@@ -857,7 +858,7 @@ class TestDynamicModeToolFiltering(unittest.TestCase):
 
     def _search_module(self, server: FalconMCPServer, module: str) -> list[str]:
         tool = server.server._tool_manager._tools["falcon_search_tools"]
-        result = run_async(tool.run({"module": module, "limit": 500}))
+        result = run_async(tool.run({"module": module, "limit": 500}, Context()))
         return [entry["name"] for entry in result["results"]]
 
     def test_by_module_partitions_the_served_surface(self, mock_client):
@@ -919,13 +920,13 @@ class TestDynamicModeToolFiltering(unittest.TestCase):
         tool = server.server._tool_manager._tools["falcon_search_tools"]
         served = len(self._list_enabled_tools(server))
 
-        capped = run_async(tool.run({"query": "", "limit": 2}))
+        capped = run_async(tool.run({"query": "", "limit": 2}, Context()))
         self.assertEqual(capped["total"], served)
         self.assertEqual(len(capped["results"]), 2)
         self.assertTrue(capped["truncated"])
         self.assertIn("falcon_list_enabled_tools", capped["hint"])
 
-        full = run_async(tool.run({"query": "", "limit": 500}))
+        full = run_async(tool.run({"query": "", "limit": 500}, Context()))
         self.assertEqual(full["total"], served)
         self.assertEqual(len(full["results"]), served)
         self.assertFalse(full["truncated"])
@@ -934,7 +935,7 @@ class TestDynamicModeToolFiltering(unittest.TestCase):
         """The dead-end hint must steer to enumeration and to telling the user."""
         server = self._dynamic_server(mock_client)
         tool = server.server._tool_manager._tools["falcon_search_tools"]
-        result = run_async(tool.run({"query": "unmanaged assets", "limit": 20}))
+        result = run_async(tool.run({"query": "unmanaged assets", "limit": 20}, Context()))
 
         self.assertEqual(result["results"], [])
         self.assertEqual(result["total"], 0)
@@ -1034,11 +1035,11 @@ class TestWithheldToolsAreAttributable(unittest.TestCase):
 
     def _execute(self, server: FalconMCPServer, tool_name: str) -> Any:
         tool = server.server._tool_manager._tools["falcon_execute_tool"]
-        return run_async(tool.run({"tool_name": tool_name, "parameters": {}}))
+        return run_async(tool.run({"tool_name": tool_name, "parameters": {}}, Context()))
 
     def _inventory(self, server: FalconMCPServer) -> dict[str, Any]:
         tool = server.server._tool_manager._tools["falcon_list_enabled_tools"]
-        return run_async(tool.run({}))
+        return run_async(tool.run({}, Context()))
 
     def test_read_only_withheld_tool_cites_the_rule(self, mock_client):
         server = self._server(mock_client, dynamic=True, read_only=True)
@@ -1127,7 +1128,7 @@ class TestWithheldToolsAreAttributable(unittest.TestCase):
     def test_zero_hit_hint_names_the_active_filter(self, mock_client):
         server = self._server(mock_client, dynamic=True, read_only=True)
         tool = server.server._tool_manager._tools["falcon_search_tools"]
-        hint = run_async(tool.run({"query": "zzqqxx", "limit": 20}))["hint"]
+        hint = run_async(tool.run({"query": "zzqqxx", "limit": 20}, Context()))["hint"]
 
         self.assertIn("tool filter", hint)
         self.assertIn("read-only", hint)

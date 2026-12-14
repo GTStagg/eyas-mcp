@@ -11,10 +11,10 @@ import re
 from datetime import UTC, datetime
 from typing import Any
 
-from mcp.server import FastMCP
-from mcp.server.fastmcp.resources import TextResource
+from mcp.server import MCPServer
+from mcp.server.mcpserver.resources import TextResource
 from mcp.types import ToolAnnotations
-from pydantic import AnyUrl, Field
+from pydantic import Field
 
 from falcon_mcp.common.errors import _format_error_response, handle_api_response
 from falcon_mcp.common.logging import get_logger
@@ -42,7 +42,7 @@ ROLE_ACTIONS = ("grant", "revoke")
 CREDENTIAL_ACTIONS = ("reset_2fa", "reset_password")
 ROLE_TYPES = ("default", "custom")
 
-WRITE = {"readOnlyHint": False, "openWorldHint": True}
+WRITE = {"read_only_hint": False, "open_world_hint": True}
 
 
 def _error(message: str, operation: str) -> dict[str, Any]:
@@ -83,7 +83,7 @@ def _validate_role_ids(role_ids: list[str] | None) -> tuple[list[str], str | Non
 class UsersModule(BaseModule):
     """Module for Falcon console users and roles."""
 
-    def register_tools(self, server: FastMCP) -> None:
+    def register_tools(self, server: MCPServer) -> None:
         """Register tools with the MCP server.
 
         Args:
@@ -99,34 +99,34 @@ class UsersModule(BaseModule):
             server=server,
             method=self.manage_user_roles,
             name="manage_user_roles",
-            annotations=ToolAnnotations(**WRITE, destructiveHint=True, idempotentHint=True),
+            annotations=ToolAnnotations(**WRITE, destructive_hint=True, idempotent_hint=True),
         )
         self._add_tool(
             server=server,
             method=self.reset_user_credentials,
             name="reset_user_credentials",
-            annotations=ToolAnnotations(**WRITE, destructiveHint=True, idempotentHint=False),
+            annotations=ToolAnnotations(**WRITE, destructive_hint=True, idempotent_hint=False),
         )
         self._add_tool(
             server=server,
             method=self.create_user,
             name="create_user",
-            annotations=ToolAnnotations(**WRITE, destructiveHint=False, idempotentHint=False),
+            annotations=ToolAnnotations(**WRITE, destructive_hint=False, idempotent_hint=False),
         )
         self._add_tool(
             server=server,
             method=self.update_user,
             name="update_user",
-            annotations=ToolAnnotations(**WRITE, destructiveHint=False, idempotentHint=True),
+            annotations=ToolAnnotations(**WRITE, destructive_hint=False, idempotent_hint=True),
         )
         self._add_tool(
             server=server,
             method=self.delete_user,
             name="delete_user",
-            annotations=ToolAnnotations(**WRITE, destructiveHint=True, idempotentHint=True),
+            annotations=ToolAnnotations(**WRITE, destructive_hint=True, idempotent_hint=True),
         )
 
-    def register_resources(self, server: FastMCP) -> None:
+    def register_resources(self, server: MCPServer) -> None:
         """Register resources with the MCP server.
 
         Args:
@@ -135,7 +135,7 @@ class UsersModule(BaseModule):
         self._add_resource(
             server,
             TextResource(
-                uri=AnyUrl("falcon://users/search/fql-guide"),
+                uri="falcon://users/search/fql-guide",
                 name="falcon_search_users_fql_guide",
                 description="Contains the guide for the `filter` param of the `falcon_search_users` tool.",
                 text=SEARCH_USERS_FQL_DOCUMENTATION,

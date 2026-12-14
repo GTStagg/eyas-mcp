@@ -7,9 +7,9 @@ This module provides tools for accessing and analyzing CrowdStrike Falcon intell
 import json
 from typing import Any, Literal
 
-from mcp.server import FastMCP
-from mcp.server.fastmcp.resources import TextResource
-from pydantic import AnyUrl, Field
+from mcp.server import MCPServer
+from mcp.server.mcpserver.resources import TextResource
+from pydantic import Field
 
 from falcon_mcp.common.logging import get_logger
 from falcon_mcp.common.truncate import clip_long_strings
@@ -96,7 +96,7 @@ def _drop_rich_text_duplicates(record: dict[str, Any]) -> dict[str, Any]:
 class IntelModule(BaseModule):
     """Module for accessing and analyzing CrowdStrike Falcon intelligence data."""
 
-    def register_tools(self, server: FastMCP) -> None:
+    def register_tools(self, server: MCPServer) -> None:
         """Register tools with the MCP server.
 
         Args:
@@ -154,14 +154,14 @@ class IntelModule(BaseModule):
             name="search_intel_rules",
         )
 
-    def register_resources(self, server: FastMCP) -> None:
+    def register_resources(self, server: MCPServer) -> None:
         """Register resources with the MCP server.
 
         Args:
             server: MCP server instance
         """
         search_actors_fql_resource = TextResource(
-            uri=AnyUrl("falcon://intel/actors/fql-guide"),
+            uri="falcon://intel/actors/fql-guide",
             name="falcon_search_actors_fql_guide",
             description=(
                 "Contains the guide for the `filter` param of the "
@@ -171,7 +171,7 @@ class IntelModule(BaseModule):
         )
 
         search_indicators_fql_resource = TextResource(
-            uri=AnyUrl("falcon://intel/indicators/fql-guide"),
+            uri="falcon://intel/indicators/fql-guide",
             name="falcon_search_indicators_fql_guide",
             description=(
                 "Contains the guide for the `filter` param of the "
@@ -181,7 +181,7 @@ class IntelModule(BaseModule):
         )
 
         search_reports_fql_resource = TextResource(
-            uri=AnyUrl("falcon://intel/reports/fql-guide"),
+            uri="falcon://intel/reports/fql-guide",
             name="falcon_search_reports_fql_guide",
             description=(
                 "Contains the guide for the `filter` param of the "
@@ -205,7 +205,7 @@ class IntelModule(BaseModule):
         self._add_resource(
             server,
             TextResource(
-                uri=AnyUrl("falcon://intel/vulnerabilities/fql-guide"),
+                uri="falcon://intel/vulnerabilities/fql-guide",
                 name="falcon_search_intel_vulnerabilities_fql_guide",
                 description=(
                     "Contains the guide for the `filter` param of the "

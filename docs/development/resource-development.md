@@ -57,9 +57,8 @@ Code examples:
 In your module class, implement the `register_resources` method:
 
 ```python
-from mcp.server import FastMCP
-from mcp.server.fastmcp.resources import TextResource
-from pydantic import AnyUrl
+from mcp.server import MCPServer
+from mcp.server.mcpserver.resources import TextResource
 
 from ..resources.your_resource import YOUR_RESOURCE_CONTENT
 from .base import BaseModule
@@ -68,18 +67,18 @@ from .base import BaseModule
 class YourModule(BaseModule):
     """Your module description."""
 
-    def register_tools(self, server: FastMCP) -> None:
+    def register_tools(self, server: MCPServer) -> None:
         """Register tools with the MCP server."""
         # Tool registration code...
 
-    def register_resources(self, server: FastMCP) -> None:
+    def register_resources(self, server: MCPServer) -> None:
         """Register resources with the MCP server.
 
         Args:
             server: MCP server instance
         """
         your_resource = TextResource(
-            uri=AnyUrl("falcon://your-module/resource-name"),
+            uri="falcon://your-module/resource-name",
             name="your_resource_name",
             description="Description of what this resource provides.",
             text=YOUR_RESOURCE_CONTENT,
@@ -129,11 +128,10 @@ The MCP server supports several resource types:
 Used for providing text-based documentation or reference information:
 
 ```python
-from mcp.server.fastmcp.resources import TextResource
-from pydantic import AnyUrl
+from mcp.server.mcpserver.resources import TextResource
 
 text_resource = TextResource(
-    uri=AnyUrl("falcon://module/resource-name"),
+    uri="falcon://module/resource-name",
     name="resource_name",
     description="Resource description",
     text="Resource content",
@@ -171,9 +169,8 @@ Additional resource types may be available depending on the MCP server implement
 The Intel module provides a good example of resource implementation:
 
 ```python
-from mcp.server import FastMCP
-from mcp.server.fastmcp.resources import TextResource
-from pydantic import AnyUrl
+from mcp.server import MCPServer
+from mcp.server.mcpserver.resources import TextResource
 
 from ..resources.intel import QUERY_ACTOR_ENTITIES_FQL_DOCUMENTATION
 from .base import BaseModule
@@ -190,7 +187,7 @@ class IntelModule(BaseModule):
         """
 
         query_actor_entities_resource = TextResource(
-            uri=AnyUrl("falcon://intel/query_actor_entities/fql-guide"),
+            uri="falcon://intel/query_actor_entities/fql-guide",
             name="falcon_query_actor_entities_fql_guide",
             description="Contains the guide for the `filter` param of the `falcon_search_actors` tool.",
             text=QUERY_ACTOR_ENTITIES_FQL_DOCUMENTATION,

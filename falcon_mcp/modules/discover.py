@@ -9,9 +9,9 @@ from collections.abc import Callable
 from textwrap import dedent
 from typing import Any, Literal
 
-from mcp.server import FastMCP
-from mcp.server.fastmcp.resources import TextResource
-from pydantic import AnyUrl, Field
+from mcp.server import MCPServer
+from mcp.server.mcpserver.resources import TextResource
+from pydantic import Field
 
 from falcon_mcp.common.errors import handle_api_response
 from falcon_mcp.common.utils import prepare_api_parameters
@@ -58,7 +58,7 @@ def _compact_application(app: dict[str, Any]) -> dict[str, Any]:
 class DiscoverModule(BaseModule):
     """Module for accessing and managing CrowdStrike Falcon Discover applications, managed assets, unmanaged assets, and accounts."""
 
-    def register_tools(self, server: FastMCP) -> None:
+    def register_tools(self, server: MCPServer) -> None:
         """Register tools with the MCP server.
 
         Args:
@@ -95,28 +95,28 @@ class DiscoverModule(BaseModule):
             name="search_assets",
         )
 
-    def register_resources(self, server: FastMCP) -> None:
+    def register_resources(self, server: MCPServer) -> None:
         """Register resources with the MCP server.
 
         Args:
             server: MCP server instance
         """
         search_applications_fql_resource = TextResource(
-            uri=AnyUrl("falcon://discover/applications/fql-guide"),
+            uri="falcon://discover/applications/fql-guide",
             name="falcon_search_applications_fql_guide",
             description="Contains the guide for the `filter` param of the `falcon_search_applications` tool.",
             text=SEARCH_APPLICATIONS_FQL_DOCUMENTATION,
         )
 
         search_unmanaged_assets_fql_resource = TextResource(
-            uri=AnyUrl("falcon://discover/hosts/fql-guide"),
+            uri="falcon://discover/hosts/fql-guide",
             name="falcon_search_unmanaged_assets_fql_guide",
             description="Contains the guide for the `filter` param of the `falcon_search_unmanaged_assets` tool.",
             text=SEARCH_UNMANAGED_ASSETS_FQL_DOCUMENTATION,
         )
 
         search_managed_assets_fql_resource = TextResource(
-            uri=AnyUrl("falcon://discover/managed-assets/fql-guide"),
+            uri="falcon://discover/managed-assets/fql-guide",
             name="falcon_search_managed_assets_fql_guide",
             description="Contains the guide for the `filter` param of the `falcon_search_managed_assets` tool.",
             text=SEARCH_MANAGED_ASSETS_FQL_DOCUMENTATION,
@@ -133,7 +133,7 @@ class DiscoverModule(BaseModule):
         )
 
         search_accounts_fql_resource = TextResource(
-            uri=AnyUrl("falcon://discover/accounts/fql-guide"),
+            uri="falcon://discover/accounts/fql-guide",
             name="falcon_search_accounts_fql_guide",
             description="Contains the guide for the `filter` param of the `falcon_search_accounts` tool.",
             text=SEARCH_ACCOUNTS_FQL_DOCUMENTATION,

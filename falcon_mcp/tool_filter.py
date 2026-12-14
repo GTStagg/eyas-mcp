@@ -165,7 +165,7 @@ class ToolPolicy:
         if not self.read_only:
             return False
         annotations = record.annotations
-        return not (annotations and annotations.readOnlyHint is True)
+        return not (annotations and annotations.read_only_hint is True)
 
     def describe(self) -> str:
         """Human-readable summary of which rules are in effect."""

@@ -2,10 +2,10 @@
 
 from typing import Any
 
-from mcp.server import FastMCP
-from mcp.server.fastmcp.resources import TextResource
+from mcp.server import MCPServer
+from mcp.server.mcpserver.resources import TextResource
 from mcp.types import ToolAnnotations
-from pydantic import AnyUrl, Field
+from pydantic import Field
 
 from falcon_mcp.common.errors import _format_error_response, handle_api_response
 from falcon_mcp.common.logging import get_logger
@@ -63,7 +63,7 @@ class ShieldModule(BaseModule):
             return self._format_empty_or_error([], pagination)
         return self._build_pagination_envelope(result, pagination)
 
-    def register_tools(self, server: FastMCP) -> None:
+    def register_tools(self, server: MCPServer) -> None:
         self._add_tool(
             server=server,
             method=self.search_shield_checks,
@@ -154,16 +154,16 @@ class ShieldModule(BaseModule):
             method=self.dismiss_shield_check,
             name="dismiss_shield_check",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=True,
-                idempotentHint=True,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=True,
+                idempotent_hint=True,
+                open_world_hint=True,
             ),
         )
 
-    def register_resources(self, server: FastMCP) -> None:
+    def register_resources(self, server: MCPServer) -> None:
         resource = TextResource(
-            uri=AnyUrl("falcon://shield/search/query-guide"),
+            uri="falcon://shield/search/query-guide",
             name="falcon_shield_query_guide",
             description="Query parameter guide for Falcon Shield (SaaS Security) tools.",
             text=SHIELD_QUERY_DOCUMENTATION,

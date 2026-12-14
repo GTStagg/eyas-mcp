@@ -32,7 +32,7 @@ class TestCaseFiles(TestModules):
         self.assert_tool_annotations(
             "falcon_get_rtr_file_metadata",
             ToolAnnotations(
-                readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=True
+                read_only_hint=False, destructive_hint=False, idempotent_hint=True, open_world_hint=True
             ),
         )
         for name in ("falcon_retrieve_rtr_file_to_case", "falcon_add_rtr_session_file_to_case"):
@@ -40,10 +40,10 @@ class TestCaseFiles(TestModules):
                 self.assert_tool_annotations(
                     name,
                     ToolAnnotations(
-                        readOnlyHint=False,
-                        destructiveHint=False,
-                        idempotentHint=False,
-                        openWorldHint=True,
+                        read_only_hint=False,
+                        destructive_hint=False,
+                        idempotent_hint=False,
+                        open_world_hint=True,
                     ),
                 )
 
@@ -164,7 +164,7 @@ class TestDeleteSessionFile(TestModules):
         self.assert_tool_annotations(
             "falcon_delete_rtr_session_file",
             ToolAnnotations(
-                readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=True
+                read_only_hint=False, destructive_hint=True, idempotent_hint=True, open_world_hint=True
             ),
         )
 

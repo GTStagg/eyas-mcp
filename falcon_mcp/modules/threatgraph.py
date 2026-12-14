@@ -9,9 +9,9 @@ import ipaddress
 import re
 from typing import Any, Literal
 
-from mcp.server import FastMCP
-from mcp.server.fastmcp.resources import TextResource
-from pydantic import AnyUrl, Field
+from mcp.server import MCPServer
+from mcp.server.mcpserver.resources import TextResource
+from pydantic import Field
 
 from falcon_mcp.common.errors import _format_error_response, handle_api_response
 from falcon_mcp.common.logging import get_logger
@@ -155,7 +155,7 @@ def _next_cursor(response: dict[str, Any]) -> str | None:
 class ThreatGraphModule(BaseModule):
     """Module for read-only lookups in CrowdStrike Falcon Threat Graph."""
 
-    def register_tools(self, server: FastMCP) -> None:
+    def register_tools(self, server: MCPServer) -> None:
         """Register tools with the MCP server.
 
         Args:
@@ -182,14 +182,14 @@ class ThreatGraphModule(BaseModule):
             name="list_threatgraph_edge_types",
         )
 
-    def register_resources(self, server: FastMCP) -> None:
+    def register_resources(self, server: MCPServer) -> None:
         """Register resources with the MCP server.
 
         Args:
             server: MCP server instance
         """
         guide = TextResource(
-            uri=AnyUrl(GUIDE_URI),
+            uri=GUIDE_URI,
             name="falcon_threatgraph_guide",
             description=(
                 "Guide to Threat Graph vertex types, vertex ids, edge types and the "

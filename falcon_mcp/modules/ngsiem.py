@@ -19,9 +19,9 @@ from functools import lru_cache
 from importlib import resources
 from typing import Any
 
-from mcp.server import FastMCP
-from mcp.server.fastmcp.resources import TextResource
-from pydantic import AnyUrl, Field
+from mcp.server import MCPServer
+from mcp.server.mcpserver.resources import TextResource
+from pydantic import Field
 
 from falcon_mcp.common.cql_lint import NON_FUNCTION_HINTS, lint_cql, suggest_cql_functions
 from falcon_mcp.common.errors import _format_error_response, handle_api_response
@@ -97,8 +97,8 @@ def _validate_repository(repository: Any) -> dict[str, Any] | None:
     value is safe to interpolate.
 
     A non-str value is an unresolved Pydantic `Field` default, which happens only when
-    the tool method is called directly instead of through FastMCP — the same reason
-    `end` is guarded with `isinstance` below. FastMCP validates against the `str`
+    the tool method is called directly instead of through MCPServer — the same reason
+    `end` is guarded with `isinstance` below. MCPServer validates against the `str`
     annotation before dispatch, and the declared default is safe, so let it through.
 
     Args:
@@ -845,7 +845,7 @@ class _SearchJobOutcome:
 class NGSIEMModule(BaseModule):
     """Module for searching CrowdStrike Next-Gen SIEM and inspecting its ingest pipeline."""
 
-    def register_tools(self, server: FastMCP) -> None:
+    def register_tools(self, server: MCPServer) -> None:
         """Register tools with the MCP server.
 
         Args:
@@ -893,14 +893,14 @@ class NGSIEMModule(BaseModule):
             name="lookup_cql_function",
         )
 
-    def register_resources(self, server: FastMCP) -> None:
+    def register_resources(self, server: MCPServer) -> None:
         """Register resources with the MCP server.
 
         Args:
             server: MCP server instance
         """
         search_ngsiem_cql_resource = TextResource(
-            uri=AnyUrl("falcon://ngsiem/search/cql-guide"),
+            uri="falcon://ngsiem/search/cql-guide",
             name="falcon_search_ngsiem_cql_guide",
             description="Contains the CQL authoring guide for the `query_string` param of the `falcon_search_ngsiem` tool.",
             text=SEARCH_NGSIEM_CQL_DOCUMENTATION,

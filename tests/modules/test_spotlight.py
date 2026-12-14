@@ -196,7 +196,7 @@ class TestSpotlightModule(TestModules):
     def test_search_vulnerabilities_facet_none_stripped(self):
         """Test that a None facet is stripped from the forwarded parameters.
 
-        When the tool runs through FastMCP the unset facet resolves to None;
+        When the tool runs through MCPServer the unset facet resolves to None;
         prepare_api_parameters must drop it so it never reaches the API.
         """
         mock_response = {"status_code": 200, "body": {"resources": []}}

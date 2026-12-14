@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING, Any, Literal
 
 import uvicorn
 from dotenv import load_dotenv
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
 from falcon_mcp import registry
 from falcon_mcp.client import FalconClient, get_version
@@ -38,6 +38,11 @@ TransportType = Literal["stdio", "sse", "streamable-http"]
 # Hosts that keep the server reachable only from the local machine. Binding to
 # anything else exposes it on the network, where an unauthenticated endpoint is a risk.
 _LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
+
+# Largest HTTP request body accepted. The SDK's default is 4 MiB, but tool calls carry
+# files base64-encoded: falcon_upload_sandbox_sample takes samples up to 32 MiB (about
+# 43 MiB encoded) and Message Center attachments run to 15 MiB.
+MAX_HTTP_BODY_BYTES = 48 * 1024 * 1024
 
 BASE_INSTRUCTIONS = (
     "This server provides access to CrowdStrike Falcon capabilities.\n\n"
@@ -167,18 +172,15 @@ class FalconMCPServer:
             raise RuntimeError(msg)
 
         # Initialize the MCP server
-        self.server = FastMCP(
-            name="eyas-mcp",
+        # Transport settings (host, port, stateless mode, body size) go to the app
+        # factories in run(); the version is reported as serverInfo.version.
+        self.server = MCPServer(
+            "eyas-mcp",
             instructions=self._instructions(),
+            version=get_version(),
             debug=self.debug,
             log_level="DEBUG" if self.debug else "INFO",
-            stateless_http=self.stateless_http,
-            host=self.host,
-            port=self.port,
         )
-
-        # Set the server version in MCP protocol metadata (returned in initialize handshake)
-        self.server._mcp_server.version = get_version()
 
         # Initialize and register modules
         self.modules = {}
@@ -457,7 +459,7 @@ class FalconMCPServer:
         """Apply middleware and start uvicorn for an HTTP transport.
 
         Args:
-            app: The ASGI application from FastMCP
+            app: The ASGI application from MCPServer
         """
         if self.require_api_key and not self.api_key:
             raise ValueError(
@@ -494,12 +496,20 @@ class FalconMCPServer:
         """
         if transport in ("streamable-http", "sse"):
             logger.info("Starting %s server on %s:%d", transport, self.host, self.port)
-            app_method = (
-                self.server.streamable_http_app
-                if transport == "streamable-http"
-                else self.server.sse_app
-            )
-            self._run_http_transport(app_method())
+            # host decides DNS rebinding protection: on for a loopback bind, off for
+            # 0.0.0.0 or a named interface, where clients reach the server by service
+            # name (such as http://falcon-mcp:8000/mcp in Docker Compose).
+            if transport == "streamable-http":
+                app = self.server.streamable_http_app(
+                    stateless_http=self.stateless_http,
+                    max_request_body_size=MAX_HTTP_BODY_BYTES,
+                    host=self.host,
+                )
+            else:
+                app = self.server.sse_app(
+                    max_request_body_size=MAX_HTTP_BODY_BYTES, host=self.host
+                )
+            self._run_http_transport(app)
         else:
             self.server.run(transport)
 

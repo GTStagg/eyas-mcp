@@ -14,7 +14,7 @@ import re
 from datetime import datetime
 from typing import Any, Literal
 
-from mcp.server import FastMCP
+from mcp.server import MCPServer
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
@@ -314,7 +314,7 @@ def _trim_extension(record: dict[str, Any]) -> dict[str, Any]:
 class BrowserModule(BaseModule):
     """Module for Falcon Seraphic Enterprise Browser."""
 
-    def register_tools(self, server: FastMCP) -> None:
+    def register_tools(self, server: MCPServer) -> None:
         """Register tools with the MCP server.
 
         Args:
@@ -337,7 +337,7 @@ class BrowserModule(BaseModule):
             method=self.activate_browser_agents,
             name="activate_browser_agents",
             annotations=ToolAnnotations(
-                readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=True
+                read_only_hint=False, destructive_hint=False, idempotent_hint=True, open_world_hint=True
             ),
         )
         self._add_tool(
@@ -345,7 +345,7 @@ class BrowserModule(BaseModule):
             method=self.deactivate_browser_agents,
             name="deactivate_browser_agents",
             annotations=ToolAnnotations(
-                readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=True
+                read_only_hint=False, destructive_hint=False, idempotent_hint=True, open_world_hint=True
             ),
         )
         self._add_tool(
@@ -353,7 +353,7 @@ class BrowserModule(BaseModule):
             method=self.run_browser_agent_tasks,
             name="run_browser_agent_tasks",
             annotations=ToolAnnotations(
-                readOnlyHint=False, destructiveHint=True, idempotentHint=False, openWorldHint=True
+                read_only_hint=False, destructive_hint=True, idempotent_hint=False, open_world_hint=True
             ),
         )
         # Policy objects
@@ -378,7 +378,7 @@ class BrowserModule(BaseModule):
             method=self.create_browser_destination_group,
             name="create_browser_destination_group",
             annotations=ToolAnnotations(
-                readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=True
+                read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=True
             ),
         )
         self._add_tool(
@@ -386,7 +386,7 @@ class BrowserModule(BaseModule):
             method=self.update_browser_destination_group,
             name="update_browser_destination_group",
             annotations=ToolAnnotations(
-                readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=True
+                read_only_hint=False, destructive_hint=True, idempotent_hint=True, open_world_hint=True
             ),
         )
         self._add_tool(
@@ -394,7 +394,7 @@ class BrowserModule(BaseModule):
             method=self.delete_browser_destination_group,
             name="delete_browser_destination_group",
             annotations=ToolAnnotations(
-                readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=True
+                read_only_hint=False, destructive_hint=True, idempotent_hint=True, open_world_hint=True
             ),
         )
         self._add_tool(
@@ -402,7 +402,7 @@ class BrowserModule(BaseModule):
             method=self.create_browser_data_profile,
             name="create_browser_data_profile",
             annotations=ToolAnnotations(
-                readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=True
+                read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=True
             ),
         )
         self._add_tool(
@@ -410,7 +410,7 @@ class BrowserModule(BaseModule):
             method=self.update_browser_data_profile,
             name="update_browser_data_profile",
             annotations=ToolAnnotations(
-                readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=True
+                read_only_hint=False, destructive_hint=True, idempotent_hint=True, open_world_hint=True
             ),
         )
         self._add_tool(
@@ -418,7 +418,7 @@ class BrowserModule(BaseModule):
             method=self.delete_browser_data_profile,
             name="delete_browser_data_profile",
             annotations=ToolAnnotations(
-                readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=True
+                read_only_hint=False, destructive_hint=True, idempotent_hint=True, open_world_hint=True
             ),
         )
         self._add_tool(
@@ -426,7 +426,7 @@ class BrowserModule(BaseModule):
             method=self.set_browser_rule_status,
             name="set_browser_rule_status",
             annotations=ToolAnnotations(
-                readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=True
+                read_only_hint=False, destructive_hint=True, idempotent_hint=True, open_world_hint=True
             ),
         )
         self._add_tool(
@@ -434,7 +434,7 @@ class BrowserModule(BaseModule):
             method=self.update_browser_rule_extensions,
             name="update_browser_rule_extensions",
             annotations=ToolAnnotations(
-                readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=True
+                read_only_hint=False, destructive_hint=True, idempotent_hint=True, open_world_hint=True
             ),
         )
 

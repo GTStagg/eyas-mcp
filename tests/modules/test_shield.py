@@ -118,10 +118,10 @@ class TestShieldModule(TestModules):
         self.assert_tool_annotations(
             "falcon_dismiss_shield_check",
             ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=True,
-                idempotentHint=True,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=True,
+                idempotent_hint=True,
+                open_world_hint=True,
             ),
         )
 

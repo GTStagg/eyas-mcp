@@ -8,10 +8,10 @@ creating, updating, and managing evidence and tags.
 import re
 from typing import Any, Literal
 
-from mcp.server import FastMCP
-from mcp.server.fastmcp.resources import TextResource
+from mcp.server import MCPServer
+from mcp.server.mcpserver.resources import TextResource
 from mcp.types import ToolAnnotations
-from pydantic import AnyUrl, Field
+from pydantic import Field
 
 from falcon_mcp.common.errors import _format_error_response, handle_api_response
 from falcon_mcp.common.logging import get_logger
@@ -41,7 +41,7 @@ MAX_CASE_FILES = 500
 
 # Tools that reach a host over RTR or add evidence to a case
 _ADDS_EVIDENCE = ToolAnnotations(
-    readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=True
+    read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=True
 )
 
 
@@ -115,7 +115,7 @@ class CasesModule(BaseModule):
     - Case Templates:read
     """
 
-    def register_tools(self, server: FastMCP) -> None:
+    def register_tools(self, server: MCPServer) -> None:
         self._add_tool(server=server, method=self.search_cases, name="search_cases")
         self._add_tool(server=server, method=self.get_cases, name="get_cases")
         self._add_tool(
@@ -123,10 +123,10 @@ class CasesModule(BaseModule):
             method=self.create_case,
             name="create_case",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=False,
-                idempotentHint=False,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=False,
+                idempotent_hint=False,
+                open_world_hint=True,
             ),
         )
         self._add_tool(
@@ -134,10 +134,10 @@ class CasesModule(BaseModule):
             method=self.update_case,
             name="update_case",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=True,
-                idempotentHint=False,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=True,
+                idempotent_hint=False,
+                open_world_hint=True,
             ),
         )
         self._add_tool(
@@ -145,10 +145,10 @@ class CasesModule(BaseModule):
             method=self.add_case_alert_evidence,
             name="add_case_alert_evidence",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=False,
-                idempotentHint=False,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=False,
+                idempotent_hint=False,
+                open_world_hint=True,
             ),
         )
         self._add_tool(
@@ -156,10 +156,10 @@ class CasesModule(BaseModule):
             method=self.add_case_event_evidence,
             name="add_case_event_evidence",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=False,
-                idempotentHint=False,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=False,
+                idempotent_hint=False,
+                open_world_hint=True,
             ),
         )
         self._add_tool(
@@ -167,10 +167,10 @@ class CasesModule(BaseModule):
             method=self.manage_case_tags,
             name="manage_case_tags",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=True,
-                idempotentHint=False,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=True,
+                idempotent_hint=False,
+                open_world_hint=True,
             ),
         )
         self._add_tool(
@@ -209,7 +209,7 @@ class CasesModule(BaseModule):
             method=self.get_rtr_file_metadata,
             name="get_rtr_file_metadata",
             annotations=ToolAnnotations(
-                readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=True
+                read_only_hint=False, destructive_hint=False, idempotent_hint=True, open_world_hint=True
             ),
         )
         self._add_tool(
@@ -225,9 +225,9 @@ class CasesModule(BaseModule):
             annotations=_ADDS_EVIDENCE,
         )
 
-    def register_resources(self, server: FastMCP) -> None:
+    def register_resources(self, server: MCPServer) -> None:
         resource = TextResource(
-            uri=AnyUrl("falcon://cases/search/fql-guide"),
+            uri="falcon://cases/search/fql-guide",
             name="falcon_search_cases_fql_guide",
             description="Contains the guide for the `filter` param of the `falcon_search_cases` tool.",
             text=SEARCH_CASES_FQL_DOCUMENTATION,
@@ -236,7 +236,7 @@ class CasesModule(BaseModule):
         self._add_resource(
             server,
             TextResource(
-                uri=AnyUrl("falcon://cases/aggregates/fql-guide"),
+                uri="falcon://cases/aggregates/fql-guide",
                 name="falcon_aggregate_case_config_fql_guide",
                 description=(
                     "Contains the guide for the `filter` param of the "
@@ -250,7 +250,7 @@ class CasesModule(BaseModule):
         self._add_resource(
             server,
             TextResource(
-                uri=AnyUrl("falcon://cases/file-aggregates/fql-guide"),
+                uri="falcon://cases/file-aggregates/fql-guide",
                 name="falcon_aggregate_case_file_details_fql_guide",
                 description=(
                     "Contains the guide for the `filter` param of the "

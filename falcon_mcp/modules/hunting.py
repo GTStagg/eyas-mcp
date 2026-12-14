@@ -12,9 +12,9 @@ Required API scopes:
 
 from typing import Any, Literal
 
-from mcp.server import FastMCP
-from mcp.server.fastmcp.resources import TextResource
-from pydantic import AnyUrl, Field
+from mcp.server import MCPServer
+from mcp.server.mcpserver.resources import TextResource
+from pydantic import Field
 
 from falcon_mcp.common.logging import get_logger
 from falcon_mcp.common.truncate import clip_long_strings
@@ -37,7 +37,7 @@ TranslatedContent = Literal["SPL", "__all__"]
 class HuntingModule(BaseModule):
     """Module for CrowdStrike's published hunting guides and hunting queries."""
 
-    def register_tools(self, server: FastMCP) -> None:
+    def register_tools(self, server: MCPServer) -> None:
         """Register tools with the MCP server.
 
         Args:
@@ -67,7 +67,7 @@ class HuntingModule(BaseModule):
             name="get_hunting_queries",
         )
 
-    def register_resources(self, server: FastMCP) -> None:
+    def register_resources(self, server: MCPServer) -> None:
         """Register resources with the MCP server.
 
         Args:
@@ -76,7 +76,7 @@ class HuntingModule(BaseModule):
         self._add_resource(
             server,
             TextResource(
-                uri=AnyUrl("falcon://hunting/guides/fql-guide"),
+                uri="falcon://hunting/guides/fql-guide",
                 name="falcon_search_hunting_guides_fql_guide",
                 description=(
                     "Contains the guide for the `filter` param of the "
@@ -88,7 +88,7 @@ class HuntingModule(BaseModule):
         self._add_resource(
             server,
             TextResource(
-                uri=AnyUrl("falcon://hunting/queries/fql-guide"),
+                uri="falcon://hunting/queries/fql-guide",
                 name="falcon_search_hunting_queries_fql_guide",
                 description=(
                     "Contains the guide for the `filter` param of the "
