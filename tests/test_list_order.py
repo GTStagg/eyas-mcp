@@ -29,8 +29,8 @@ async def dump():
     tools = await server.server.list_tools()
     resources = await server.server.list_resources()
     return {
-        "tools": [t.model_dump(mode="json") for t in tools],
-        "resources": [r.model_dump(mode="json") for r in resources],
+        "tools": [t.model_dump(mode="json", by_alias=True) for t in tools],
+        "resources": [r.model_dump(mode="json", by_alias=True) for r in resources],
     }
 
 print(json.dumps(asyncio.run(dump()), sort_keys=False))

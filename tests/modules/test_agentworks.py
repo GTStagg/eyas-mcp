@@ -16,10 +16,10 @@ from tests.modules.utils.test_modules import TestModules
 # Mutating annotation for the invoke tool. Destructive because the agent's tools
 # decide the reachable effect, not this server.
 _MUTATING_ANNOTATIONS = ToolAnnotations(
-    readOnlyHint=False,
-    destructiveHint=True,
-    idempotentHint=False,
-    openWorldHint=True,
+    read_only_hint=False,
+    destructive_hint=True,
+    idempotent_hint=False,
+    open_world_hint=True,
 )
 
 

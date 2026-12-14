@@ -11,8 +11,8 @@ import re
 from dataclasses import dataclass, field
 from typing import Annotated, Any
 
-from mcp.server.fastmcp import FastMCP
-from mcp.server.fastmcp.tools import Tool
+from mcp.server.mcpserver import Context, MCPServer
+from mcp.server.mcpserver.tools import Tool
 from pydantic import Field
 
 from falcon_mcp.common.fql import FQL_FILTER_HINT_SUFFIX
@@ -164,7 +164,7 @@ class ToolEntry:
 
 
 class DynamicToolCatalog:
-    """Builds a searchable catalog of tools from modules via a scratch FastMCP instance."""
+    """Builds a searchable catalog of tools from modules via a scratch MCPServer instance."""
 
     def __init__(
         self, modules: dict[str, BaseModule], policy: ToolPolicy | None = None
@@ -177,7 +177,7 @@ class DynamicToolCatalog:
         self._build(modules)
 
     def _build(self, modules: dict[str, BaseModule]) -> None:
-        scratch = FastMCP("scratch")
+        scratch = MCPServer("scratch")
 
         for module_name, module in modules.items():
             module.register_tools(scratch)
@@ -395,7 +395,7 @@ class DynamicToolCatalog:
         def sort_key(e: ToolEntry) -> tuple[int, int, int, int, bool, int, str]:
             matched, strength = e.score(tokens, query_key)
             annotations = e.tool.annotations
-            read_only = annotations.readOnlyHint if annotations else True
+            read_only = annotations.read_only_hint if annotations else True
             return (
                 0 if e.tool.name in full_names else 1,
                 -matched,
@@ -429,8 +429,8 @@ class DynamicToolCatalog:
             "name": entry.tool.name,
             "module": entry.module,
             "description": entry.tool.description or "",
-            "read_only": annotations.readOnlyHint if annotations else True,
-            "destructive": annotations.destructiveHint if annotations else False,
+            "read_only": annotations.read_only_hint if annotations else True,
+            "destructive": annotations.destructive_hint if annotations else False,
         }
 
     def _format_lean_entry(self, entry: ToolEntry) -> dict[str, Any]:
@@ -499,7 +499,7 @@ class DynamicMode:
     def __init__(
         self,
         modules: dict[str, BaseModule],
-        server: FastMCP,
+        server: MCPServer,
         policy: ToolPolicy | None = None,
     ) -> None:
         self.server = server
@@ -516,7 +516,7 @@ class DynamicMode:
         # one too. Otherwise it stays unannotated, which clients must treat as possibly
         # destructive, so a blanket approval of it is a choice to allow writes.
         all_reads = all(
-            e.tool.annotations is None or e.tool.annotations.readOnlyHint
+            e.tool.annotations is None or e.tool.annotations.read_only_hint
             for e in self.catalog.entries.values()
         )
         self.server.add_tool(
@@ -763,7 +763,8 @@ class DynamicMode:
             }
 
         try:
-            result = await entry.tool.run(parameters)
+            # Module tools take no ctx parameter, so a context without a request is enough.
+            result = await entry.tool.run(parameters, Context())
         except Exception as e:
             error_type = type(e).__name__
             if "validation" in error_type.lower() or "valid" in str(e).lower():

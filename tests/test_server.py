@@ -7,8 +7,9 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 from falcon_mcp import registry
+from falcon_mcp.client import get_version
 from falcon_mcp.modules.base import READ_ONLY_ANNOTATIONS
-from falcon_mcp.server import BASE_INSTRUCTIONS, FalconMCPServer
+from falcon_mcp.server import BASE_INSTRUCTIONS, MAX_HTTP_BODY_BYTES, FalconMCPServer
 
 
 class TestFalconMCPServer(unittest.TestCase):
@@ -20,7 +21,7 @@ class TestFalconMCPServer(unittest.TestCase):
         registry.discover_modules()
 
     @patch("falcon_mcp.server.FalconClient")
-    @patch("falcon_mcp.server.FastMCP")
+    @patch("falcon_mcp.server.MCPServer")
     def test_server_initialization(self, mock_fastmcp, mock_client):
         """Test server initialization with default settings."""
         # Setup mocks
@@ -49,13 +50,11 @@ class TestFalconMCPServer(unittest.TestCase):
 
         # Verify server initialization
         mock_fastmcp.assert_called_once_with(
-            name="eyas-mcp",
+            "eyas-mcp",
             instructions=BASE_INSTRUCTIONS,
+            version=get_version(),
             debug=True,
             log_level="DEBUG",
-            stateless_http=False,
-            host="127.0.0.1",
-            port=8000,
         )
 
         # Verify modules initialization
@@ -65,7 +64,7 @@ class TestFalconMCPServer(unittest.TestCase):
             self.assertIn(module_name, server.modules)
 
     @patch("falcon_mcp.server.FalconClient")
-    @patch("falcon_mcp.server.FastMCP")
+    @patch("falcon_mcp.server.MCPServer")
     def test_server_with_specific_modules(self, mock_fastmcp, mock_client):
         """Test server initialization with specific modules."""
         # Setup mocks
@@ -84,7 +83,7 @@ class TestFalconMCPServer(unittest.TestCase):
         self.assertIn("detections", server.modules)
 
     @patch("falcon_mcp.server.FalconClient")
-    @patch("falcon_mcp.server.FastMCP")
+    @patch("falcon_mcp.server.MCPServer")
     def test_server_accepts_a_renamed_module_by_its_former_name(self, mock_fastmcp, mock_client):
         """A programmatic caller still naming 'dataprotection' gets the data security module."""
         mock_client.return_value.authenticate.return_value = True
@@ -235,7 +234,7 @@ class TestFalconMCPServer(unittest.TestCase):
             self.assertIsInstance(module_name, str)
 
     @patch("falcon_mcp.server.FalconClient")
-    @patch("falcon_mcp.server.FastMCP")
+    @patch("falcon_mcp.server.MCPServer")
     def test_server_with_stateless_http_enabled(self, mock_fastmcp, mock_client):
         """Test server initialization with stateless_http enabled."""
         # Setup mocks
@@ -252,19 +251,17 @@ class TestFalconMCPServer(unittest.TestCase):
         # Verify stateless_http is stored
         self.assertTrue(server.stateless_http)
 
-        # Verify FastMCP was initialized with stateless_http
+        # Transport settings reach the app factory in run(), not the constructor
         mock_fastmcp.assert_called_once_with(
-            name="eyas-mcp",
+            "eyas-mcp",
             instructions=BASE_INSTRUCTIONS,
+            version=get_version(),
             debug=False,
             log_level="INFO",
-            stateless_http=True,
-            host="127.0.0.1",
-            port=8000,
         )
 
     @patch("falcon_mcp.server.FalconClient")
-    @patch("falcon_mcp.server.FastMCP")
+    @patch("falcon_mcp.server.MCPServer")
     def test_server_with_stateless_http_disabled_by_default(self, mock_fastmcp, mock_client):
         """Test server initialization with stateless_http disabled by default."""
         # Setup mocks
@@ -281,19 +278,17 @@ class TestFalconMCPServer(unittest.TestCase):
         # Verify stateless_http defaults to False
         self.assertFalse(server.stateless_http)
 
-        # Verify FastMCP was initialized with stateless_http=False
+        # Transport settings reach the app factory in run(), not the constructor
         mock_fastmcp.assert_called_once_with(
-            name="eyas-mcp",
+            "eyas-mcp",
             instructions=BASE_INSTRUCTIONS,
+            version=get_version(),
             debug=False,
             log_level="INFO",
-            stateless_http=False,
-            host="127.0.0.1",
-            port=8000,
         )
 
     @patch("falcon_mcp.server.FalconClient")
-    @patch("falcon_mcp.server.FastMCP")
+    @patch("falcon_mcp.server.MCPServer")
     def test_server_with_direct_credentials(self, mock_fastmcp, mock_client):
         """Test server initialization with direct credentials passed to client."""
         # Setup mocks
@@ -317,7 +312,7 @@ class TestFalconMCPServer(unittest.TestCase):
         self.assertEqual(call_args["client_secret"], "direct-client-secret")
 
     @patch("falcon_mcp.server.FalconClient")
-    @patch("falcon_mcp.server.FastMCP")
+    @patch("falcon_mcp.server.MCPServer")
     def test_server_with_all_options_and_credentials(self, mock_fastmcp, mock_client):
         """Test server initialization with all options including credentials."""
         # Setup mocks
@@ -345,9 +340,9 @@ class TestFalconMCPServer(unittest.TestCase):
 
 
     @patch("falcon_mcp.server.FalconClient")
-    @patch("falcon_mcp.server.FastMCP")
-    def test_server_passes_non_localhost_host_to_fastmcp(self, mock_fastmcp, mock_client):
-        """Test that non-localhost host is passed to FastMCP to avoid DNS rebinding protection."""
+    @patch("falcon_mcp.server.MCPServer")
+    def test_server_keeps_host_and_port_off_the_constructor(self, mock_fastmcp, mock_client):
+        """host and port are stored for run(); the MCPServer constructor no longer takes them."""
         # Setup mocks
         mock_client_instance = MagicMock()
         mock_client_instance.authenticate.return_value = True
@@ -363,20 +358,68 @@ class TestFalconMCPServer(unittest.TestCase):
         self.assertEqual(server.host, "0.0.0.0")
         self.assertEqual(server.port, 9090)
 
-        # Verify FastMCP receives the non-localhost host
+        # Verify MCPServer gets identity settings only
         mock_fastmcp.assert_called_once_with(
-            name="eyas-mcp",
+            "eyas-mcp",
             instructions=BASE_INSTRUCTIONS,
+            version=get_version(),
             debug=False,
             log_level="INFO",
-            stateless_http=False,
-            host="0.0.0.0",
-            port=9090,
         )
 
     @patch("falcon_mcp.server.uvicorn")
     @patch("falcon_mcp.server.FalconClient")
-    @patch("falcon_mcp.server.FastMCP")
+    @patch("falcon_mcp.server.MCPServer")
+    def test_run_streamable_http_passes_transport_settings_to_the_app(
+        self, mock_fastmcp, mock_client, mock_uvicorn
+    ):
+        """host, stateless mode and the body limit reach streamable_http_app().
+
+        host decides DNS rebinding protection: a 0.0.0.0 bind must not get the
+        loopback-only Host allowlist, or clients that reach the server by service
+        name (http://falcon-mcp:8000/mcp in Docker Compose) get 421.
+        """
+        mock_client.return_value = MagicMock(authenticate=MagicMock(return_value=True))
+        mock_fastmcp.return_value = MagicMock()
+
+        server = FalconMCPServer(host="0.0.0.0", port=9090, stateless_http=True)
+        server.run("streamable-http")
+
+        mock_fastmcp.return_value.streamable_http_app.assert_called_once_with(
+            stateless_http=True,
+            max_request_body_size=MAX_HTTP_BODY_BYTES,
+            host="0.0.0.0",
+        )
+
+    @patch("falcon_mcp.server.uvicorn")
+    @patch("falcon_mcp.server.FalconClient")
+    @patch("falcon_mcp.server.MCPServer")
+    def test_run_sse_passes_transport_settings_to_the_app(
+        self, mock_fastmcp, mock_client, mock_uvicorn
+    ):
+        """The SSE app gets the same host and body limit."""
+        mock_client.return_value = MagicMock(authenticate=MagicMock(return_value=True))
+        mock_fastmcp.return_value = MagicMock()
+
+        server = FalconMCPServer(host="0.0.0.0", port=9090)
+        server.run("sse")
+
+        mock_fastmcp.return_value.sse_app.assert_called_once_with(
+            max_request_body_size=MAX_HTTP_BODY_BYTES, host="0.0.0.0"
+        )
+
+    def test_http_body_limit_fits_the_largest_file_tools(self):
+        """Base64 uploads must fit under the HTTP body limit with room for the JSON."""
+        from falcon_mcp.modules.falcon_complete import MAX_ATTACHMENT_BYTES
+        from falcon_mcp.modules.sandbox import MAX_UPLOAD_BYTES
+
+        for raw in (MAX_UPLOAD_BYTES, MAX_ATTACHMENT_BYTES):
+            encoded = (raw + 2) // 3 * 4
+            self.assertLess(encoded + 64 * 1024, MAX_HTTP_BODY_BYTES)
+
+    @patch("falcon_mcp.server.uvicorn")
+    @patch("falcon_mcp.server.FalconClient")
+    @patch("falcon_mcp.server.MCPServer")
     def test_run_streamable_http_uses_instance_host_port(
         self, mock_fastmcp, mock_client, mock_uvicorn
     ):
@@ -402,7 +445,7 @@ class TestFalconMCPServer(unittest.TestCase):
         self.assertEqual(call_kwargs["port"], 9090)
 
     @patch("falcon_mcp.server.FalconClient")
-    @patch("falcon_mcp.server.FastMCP")
+    @patch("falcon_mcp.server.MCPServer")
     def test_core_tools_have_read_only_annotations(self, mock_fastmcp, mock_client):
         """Test that all 3 core server tools are registered with read-only annotations."""
         # Setup mocks
@@ -433,7 +476,7 @@ class TestFalconMCPServer(unittest.TestCase):
 
 
     @patch("falcon_mcp.server.FalconClient")
-    @patch("falcon_mcp.server.FastMCP")
+    @patch("falcon_mcp.server.MCPServer")
     def test_server_initialization_with_member_cid(self, mock_fastmcp, mock_client):
         """Test server initialization with member_cid parameter."""
         # Setup mocks
@@ -453,7 +496,7 @@ class TestFalconMCPServer(unittest.TestCase):
         self.assertEqual(call_args["member_cid"], "abc123-child-cid-xyz")
 
     @patch("falcon_mcp.server.FalconClient")
-    @patch("falcon_mcp.server.FastMCP")
+    @patch("falcon_mcp.server.MCPServer")
     def test_server_initialization_without_member_cid(self, mock_fastmcp, mock_client):
         """Test server initialization without member_cid (parent CID mode)."""
         # Setup mocks
@@ -475,7 +518,7 @@ class TestFalconMCPServer(unittest.TestCase):
 
 
     @patch("falcon_mcp.server.FalconClient")
-    @patch("falcon_mcp.server.FastMCP")
+    @patch("falcon_mcp.server.MCPServer")
     def test_server_initialization_with_proxy(self, mock_fastmcp, mock_client):
         """Test server initialization with proxy parameter is forwarded to FalconClient."""
         mock_client_instance = MagicMock()
@@ -490,7 +533,7 @@ class TestFalconMCPServer(unittest.TestCase):
         self.assertEqual(call_args["proxy"], "http://proxy.corp.example.com:8080")
 
     @patch("falcon_mcp.server.FalconClient")
-    @patch("falcon_mcp.server.FastMCP")
+    @patch("falcon_mcp.server.MCPServer")
     def test_server_initialization_without_proxy(self, mock_fastmcp, mock_client):
         """Test server initialization without proxy passes None to FalconClient."""
         mock_client_instance = MagicMock()
@@ -515,7 +558,7 @@ class TestFalconMCPServer(unittest.TestCase):
             self.assertEqual(cm.exception.code, 0)
 
     @patch("falcon_mcp.server.FalconClient")
-    @patch("falcon_mcp.server.FastMCP")
+    @patch("falcon_mcp.server.MCPServer")
     def test_mcp_server_version_is_set(self, mock_fastmcp, mock_client):
         """Test that MCP server metadata version is set to falcon-mcp version."""
         mock_client_instance = MagicMock()
@@ -527,8 +570,17 @@ class TestFalconMCPServer(unittest.TestCase):
 
         FalconMCPServer(enabled_modules=set())
 
-        # Verify version was set on the underlying MCP server
-        self.assertIsNotNone(mock_server_instance._mcp_server.version)
+        # serverInfo.version in the initialize result comes from this argument
+        self.assertEqual(mock_fastmcp.call_args.kwargs["version"], get_version())
+
+    def test_initialize_reports_the_package_version(self):
+        """A real server reports eyas-mcp and the package version in serverInfo."""
+        with patch("falcon_mcp.server.FalconClient") as mock_client:
+            mock_client.return_value = MagicMock(authenticate=MagicMock(return_value=True))
+            server = FalconMCPServer(enabled_modules=set())
+        lowlevel = server.server._lowlevel_server
+        self.assertEqual(lowlevel.name, "eyas-mcp")
+        self.assertEqual(lowlevel.version, get_version())
 
     @patch("falcon_mcp.server.get_version", return_value="0.9.0")
     @patch("falcon_mcp.server.FalconClient")

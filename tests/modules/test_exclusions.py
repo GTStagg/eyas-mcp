@@ -9,17 +9,17 @@ from falcon_mcp.modules.exclusions import ExclusionsModule, _find_zero_width_ass
 from tests.modules.utils.test_modules import TestModules
 
 DESTRUCTIVE_ANNOTATIONS = ToolAnnotations(
-    readOnlyHint=False,
-    destructiveHint=True,
-    idempotentHint=True,
-    openWorldHint=True,
+    read_only_hint=False,
+    destructive_hint=True,
+    idempotent_hint=True,
+    open_world_hint=True,
 )
 
 DESTRUCTIVE_MUTATING_ANNOTATIONS = ToolAnnotations(
-    readOnlyHint=False,
-    destructiveHint=True,
-    idempotentHint=False,
-    openWorldHint=True,
+    read_only_hint=False,
+    destructive_hint=True,
+    idempotent_hint=False,
+    open_world_hint=True,
 )
 
 # Maps exclusion_type -> (query_op, get_op, create_op, update_op, delete_op).

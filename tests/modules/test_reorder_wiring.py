@@ -546,7 +546,7 @@ CASES: list[ReorderCase] = [
 def _resolve_kwargs(method: Any, supplied: dict[str, Any]) -> dict[str, Any]:
     """Build a full kwargs dict, resolving Pydantic ``Field`` defaults to real values.
 
-    Tool parameters default to ``FieldInfo`` objects, which FastMCP resolves at call time
+    Tool parameters default to ``FieldInfo`` objects, which MCPServer resolves at call time
     but a direct Python call does not. Some sites do arithmetic on those values before the
     patched helper is reached (``exclusions._clamp_limit`` on ``limit``), so leaving a
     ``FieldInfo`` in place raises instead of exercising the reorder path.
@@ -567,7 +567,7 @@ def _resolve_kwargs(method: Any, supplied: dict[str, Any]) -> dict[str, Any]:
             # rather than exercise the tool with a sentinel.
             assert default.default_factory is None, (
                 f"{method.__qualname__} parameter {name!r} uses default_factory; resolve it "
-                "here the way FastMCP does instead of reading .default"
+                "here the way MCPServer does instead of reading .default"
             )
             resolved[name] = default.default
         elif default is not inspect.Parameter.empty:

@@ -130,7 +130,7 @@ class TestMiddlewareApplication:
 
         server = FalconMCPServer(api_key="test-key")
 
-        # Mock the internal FastMCP server's run method
+        # Mock the internal MCPServer server's run method
         server.server.run = MagicMock()
 
         server.run(transport="stdio")
@@ -138,7 +138,7 @@ class TestMiddlewareApplication:
         # Verify auth_middleware was NOT called for stdio
         mock_auth_middleware.assert_not_called()
 
-        # Verify FastMCP run was called with stdio
+        # Verify MCPServer run was called with stdio
         server.server.run.assert_called_once_with("stdio")
 
     @patch("falcon_mcp.server.FalconClient")

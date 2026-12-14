@@ -8,7 +8,7 @@ clients (VS Code Copilot) to silently drop tools.
 import unittest
 from unittest.mock import MagicMock, patch
 
-from mcp.shared.memory import create_connected_server_and_client_session
+from mcp.client import Client
 
 from falcon_mcp.server import FalconMCPServer
 
@@ -36,14 +36,12 @@ class TestToolsListOutputSchema(unittest.IsolatedAsyncioTestCase):
         doubles per-tool payload for typed return values and pushes the
         full catalogue past VS Code Copilot's context budget.
         """
-        async with create_connected_server_and_client_session(
-            self.mcp_server.server
-        ) as session:
+        async with Client(self.mcp_server.server, mode="legacy") as session:
             tools = (await session.list_tools()).tools
 
         self.assertGreater(len(tools), 0, "FalconMCPServer registered no tools")
 
-        offenders = [t.name for t in tools if t.outputSchema is not None]
+        offenders = [t.name for t in tools if t.output_schema is not None]
         self.assertFalse(
             offenders,
             "Tools must not declare outputSchema in tools/list (issue #325). "
@@ -53,12 +51,10 @@ class TestToolsListOutputSchema(unittest.IsolatedAsyncioTestCase):
 
     async def test_every_tool_still_has_input_schema(self):
         """Disabling structured output must not affect inputSchema emission."""
-        async with create_connected_server_and_client_session(
-            self.mcp_server.server
-        ) as session:
+        async with Client(self.mcp_server.server, mode="legacy") as session:
             tools = (await session.list_tools()).tools
 
-        missing = [t.name for t in tools if not t.inputSchema]
+        missing = [t.name for t in tools if not t.input_schema]
         self.assertFalse(
             missing,
             "Tools missing inputSchema (regression of issue #325 fix):\n"

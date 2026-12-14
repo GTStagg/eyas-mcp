@@ -2,9 +2,9 @@
 
 from typing import Any
 
-from mcp.server import FastMCP
-from mcp.server.fastmcp.resources import Resource, TextResource
-from pydantic import AnyUrl, Field
+from mcp.server import MCPServer
+from mcp.server.mcpserver.resources import Resource, TextResource
+from pydantic import Field
 
 from falcon_mcp.common.logging import get_logger
 from falcon_mcp.common.utils import unwrap_field_default
@@ -42,16 +42,16 @@ class _CloudInsightsMixin(_CloudBase):
     # Registration
     # -------------------------------------------------------------------------
 
-    def register_tools(self, server: FastMCP) -> None:
+    def register_tools(self, server: MCPServer) -> None:
         super().register_tools(server)
         self._add_tool(server=server, method=self.search_cloud_insights, name="search_cloud_insights")
         self._add_tool(server=server, method=self.get_cloud_asset_insights, name="get_cloud_asset_insights")
         self._add_tool(server=server, method=self.list_cloud_insight_definitions, name="list_cloud_insight_definitions")
 
-    def register_resources(self, server: FastMCP) -> None:
+    def register_resources(self, server: MCPServer) -> None:
         super().register_resources(server)
         resource: Resource = TextResource(
-            uri=AnyUrl("falcon://cloud/cloud-insights/fql-guide"),
+            uri="falcon://cloud/cloud-insights/fql-guide",
             name="falcon_search_cloud_insights_fql_guide",
             description=(
                 "Contains the guide for the `filter` param of the"

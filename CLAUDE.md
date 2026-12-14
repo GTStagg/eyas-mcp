@@ -25,7 +25,7 @@ The `falcon_mcp` package, `FALCON_MCP_*` variables and `falcon_*` tool names sta
 
 ## Tool safety
 
-Any MCP client may drive this server, so a tool's annotations are its safety contract. Every tool that changes tenant state must declare `readOnlyHint=False` and an accurate `destructiveHint`. New write tools must respect `--read-only`.
+Any MCP client may drive this server, so a tool's annotations are its safety contract. Every tool that changes tenant state must declare `read_only_hint=False` and an accurate `destructive_hint` (`readOnlyHint` and `destructiveHint` on the wire). New write tools must respect `--read-only`.
 
 `_add_tool` defaults to read-only, so a forgotten annotation looks safe. `tests/test_tool_safety.py` catches that by checking each tool's hints against the Falcon operations it reaches. Add to its reviewed list of reads only after confirming the operation can't change tenant state. The check reads every quoted word in a tool's code, so put operation names that appear in descriptions in backticks, not quotes.
 

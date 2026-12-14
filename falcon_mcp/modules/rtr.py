@@ -13,10 +13,10 @@ import time
 from textwrap import dedent
 from typing import Any, Literal
 
-from mcp.server import FastMCP
-from mcp.server.fastmcp.resources import TextResource
+from mcp.server import MCPServer
+from mcp.server.mcpserver.resources import TextResource
 from mcp.types import ToolAnnotations
-from pydantic import AnyUrl, Field
+from pydantic import Field
 
 from falcon_mcp.client import FalconClient
 from falcon_mcp.common.errors import _format_error_response, handle_api_response
@@ -299,7 +299,7 @@ class RTRModule(BaseModule):
         # Falcon script catalog keyed by name, cached after the first successful fetch.
         self._falcon_script_cache: dict[str, dict[str, Any]] | None = None
 
-    def register_tools(self, server: FastMCP) -> None:
+    def register_tools(self, server: MCPServer) -> None:
         """Register tools with the MCP server.
 
         Args:
@@ -334,10 +334,10 @@ class RTRModule(BaseModule):
             method=self.init_session,
             name="init_rtr_session",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=False,
-                idempotentHint=False,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=False,
+                idempotent_hint=False,
+                open_world_hint=True,
             ),
         )
 
@@ -346,10 +346,10 @@ class RTRModule(BaseModule):
             method=self.pulse_session,
             name="pulse_rtr_session",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=False,
-                idempotentHint=False,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=False,
+                idempotent_hint=False,
+                open_world_hint=True,
             ),
         )
 
@@ -358,10 +358,10 @@ class RTRModule(BaseModule):
             method=self.execute_read_only_command,
             name="execute_rtr_read_only_command",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=False,
-                idempotentHint=False,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=False,
+                idempotent_hint=False,
+                open_world_hint=True,
             ),
         )
 
@@ -370,10 +370,10 @@ class RTRModule(BaseModule):
             method=self.run_read_only_command_and_wait,
             name="run_rtr_read_only_command_and_wait",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=False,
-                idempotentHint=False,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=False,
+                idempotent_hint=False,
+                open_world_hint=True,
             ),
         )
 
@@ -382,10 +382,10 @@ class RTRModule(BaseModule):
             method=self.run_read_only_command_on_hosts,
             name="run_rtr_read_only_command_on_hosts",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=False,
-                idempotentHint=False,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=False,
+                idempotent_hint=False,
+                open_world_hint=True,
             ),
         )
 
@@ -400,10 +400,10 @@ class RTRModule(BaseModule):
             method=self.run_falcon_script,
             name="run_falcon_script",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=False,
-                idempotentHint=False,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=False,
+                idempotent_hint=False,
+                open_world_hint=True,
             ),
         )
 
@@ -424,10 +424,10 @@ class RTRModule(BaseModule):
             method=self.delete_session_file,
             name="delete_rtr_session_file",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=True,
-                idempotentHint=True,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=True,
+                idempotent_hint=True,
+                open_world_hint=True,
             ),
         )
 
@@ -436,10 +436,10 @@ class RTRModule(BaseModule):
             method=self.delete_session,
             name="delete_rtr_session",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=True,
-                idempotentHint=True,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=True,
+                idempotent_hint=True,
+                open_world_hint=True,
             ),
         )
 
@@ -448,10 +448,10 @@ class RTRModule(BaseModule):
             method=self.wait_for_sessions,
             name="wait_for_rtr_sessions",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=False,
-                idempotentHint=False,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=False,
+                idempotent_hint=False,
+                open_world_hint=True,
             ),
         )
 
@@ -466,10 +466,10 @@ class RTRModule(BaseModule):
             method=self.create_custom_script,
             name="create_rtr_script",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=False,
-                idempotentHint=False,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=False,
+                idempotent_hint=False,
+                open_world_hint=True,
             ),
         )
 
@@ -478,10 +478,10 @@ class RTRModule(BaseModule):
             method=self.delete_custom_scripts,
             name="delete_rtr_scripts",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=True,
-                idempotentHint=True,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=True,
+                idempotent_hint=True,
+                open_world_hint=True,
             ),
         )
 
@@ -490,10 +490,10 @@ class RTRModule(BaseModule):
             method=self.run_custom_script_on_hosts,
             name="run_rtr_script_on_hosts",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=True,
-                idempotentHint=False,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=True,
+                idempotent_hint=False,
+                open_world_hint=True,
             ),
         )
 
@@ -503,14 +503,14 @@ class RTRModule(BaseModule):
             name="check_rtr_admin_command_status",
         )
 
-    def register_resources(self, server: FastMCP) -> None:
+    def register_resources(self, server: MCPServer) -> None:
         """Register resources with the MCP server.
 
         Args:
             server: MCP server instance
         """
         search_rtr_sessions_fql_resource = TextResource(
-            uri=AnyUrl("falcon://rtr/sessions/search/fql-guide"),
+            uri="falcon://rtr/sessions/search/fql-guide",
             name="falcon_search_rtr_sessions_fql_guide",
             description=(
                 "Contains the guide for the `filter` param of the "
@@ -525,7 +525,7 @@ class RTRModule(BaseModule):
         )
 
         search_rtr_audit_sessions_fql_resource = TextResource(
-            uri=AnyUrl("falcon://rtr/audit/sessions/search/fql-guide"),
+            uri="falcon://rtr/audit/sessions/search/fql-guide",
             name="falcon_search_rtr_audit_sessions_fql_guide",
             description=(
                 "Contains the guide for the `filter` param of the "
@@ -540,7 +540,7 @@ class RTRModule(BaseModule):
         )
 
         aggregate_rtr_sessions_resource = TextResource(
-            uri=AnyUrl("falcon://rtr/sessions/aggregate-guide"),
+            uri="falcon://rtr/sessions/aggregate-guide",
             name="falcon_aggregate_rtr_sessions_guide",
             description=(
                 "Explains how to summarize RTR session activity with the "
@@ -555,7 +555,7 @@ class RTRModule(BaseModule):
         )
 
         read_only_rtr_investigation_resource = TextResource(
-            uri=AnyUrl("falcon://rtr/workflows/investigation-guide"),
+            uri="falcon://rtr/workflows/investigation-guide",
             name="falcon_rtr_read_only_investigation_guide",
             description="Provides a safe read-only RTR workflow for endpoint investigation tools.",
             text=READ_ONLY_RTR_INVESTIGATION_GUIDE,

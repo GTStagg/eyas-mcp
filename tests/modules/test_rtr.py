@@ -6,7 +6,7 @@ import json
 from typing import Any
 from unittest.mock import patch
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 
 from falcon_mcp.modules import rtr
@@ -61,37 +61,37 @@ class TestRTRModule(TestModules):
         self.assert_tool_annotations(
             "falcon_init_rtr_session",
             ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=False,
-                idempotentHint=False,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=False,
+                idempotent_hint=False,
+                open_world_hint=True,
             ),
         )
         self.assert_tool_annotations(
             "falcon_pulse_rtr_session",
             ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=False,
-                idempotentHint=False,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=False,
+                idempotent_hint=False,
+                open_world_hint=True,
             ),
         )
         self.assert_tool_annotations(
             "falcon_execute_rtr_read_only_command",
             ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=False,
-                idempotentHint=False,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=False,
+                idempotent_hint=False,
+                open_world_hint=True,
             ),
         )
         self.assert_tool_annotations(
             "falcon_run_rtr_read_only_command_and_wait",
             ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=False,
-                idempotentHint=False,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=False,
+                idempotent_hint=False,
+                open_world_hint=True,
             ),
         )
         self.assert_tool_annotations("falcon_list_falcon_scripts", READ_ONLY_ANNOTATIONS)
@@ -99,10 +99,10 @@ class TestRTRModule(TestModules):
             self.assert_tool_annotations(
                 name,
                 ToolAnnotations(
-                    readOnlyHint=False,
-                    destructiveHint=False,
-                    idempotentHint=False,
-                    openWorldHint=True,
+                    read_only_hint=False,
+                    destructive_hint=False,
+                    idempotent_hint=False,
+                    open_world_hint=True,
                 ),
             )
         self.assert_tool_annotations("falcon_check_rtr_command_status", READ_ONLY_ANNOTATIONS)
@@ -110,10 +110,10 @@ class TestRTRModule(TestModules):
         self.assert_tool_annotations(
             "falcon_delete_rtr_session",
             ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=True,
-                idempotentHint=True,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=True,
+                idempotent_hint=True,
+                open_world_hint=True,
             ),
         )
 
@@ -1208,14 +1208,14 @@ class TestRTRReadOnlyMode(TestModules):
         self.setup_module(RTRModule)
 
     def test_read_only_hint_matches_session_behaviour(self):
-        server = FastMCP("rtr")
+        server = MCPServer("rtr")
         self.module.register_tools(server)
         tools = server._tool_manager._tools
 
-        self.assertIs(tools["falcon_list_falcon_scripts"].annotations.readOnlyHint, True)
-        self.assertIs(tools["falcon_run_falcon_script"].annotations.readOnlyHint, False)
+        self.assertIs(tools["falcon_list_falcon_scripts"].annotations.read_only_hint, True)
+        self.assertIs(tools["falcon_run_falcon_script"].annotations.read_only_hint, False)
         self.assertIs(
-            tools["falcon_run_rtr_read_only_command_on_hosts"].annotations.readOnlyHint, False
+            tools["falcon_run_rtr_read_only_command_on_hosts"].annotations.read_only_hint, False
         )
 
 
@@ -1244,7 +1244,7 @@ class TestRTRCustomScripts(TestModules):
         self.setup_module(RTRModule)
 
     def test_registers_custom_script_tools_with_safe_hints(self):
-        server = FastMCP("rtr")
+        server = MCPServer("rtr")
         self.module.register_tools(server)
         tools = server._tool_manager._tools
 
@@ -1253,19 +1253,19 @@ class TestRTRCustomScripts(TestModules):
         self.assertEqual(
             tools["falcon_create_rtr_script"].annotations,
             ToolAnnotations(
-                readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=True
+                read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=True
             ),
         )
         self.assertEqual(
             tools["falcon_delete_rtr_scripts"].annotations,
             ToolAnnotations(
-                readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=True
+                read_only_hint=False, destructive_hint=True, idempotent_hint=True, open_world_hint=True
             ),
         )
         self.assertEqual(
             tools["falcon_run_rtr_script_on_hosts"].annotations,
             ToolAnnotations(
-                readOnlyHint=False, destructiveHint=True, idempotentHint=False, openWorldHint=True
+                read_only_hint=False, destructive_hint=True, idempotent_hint=False, open_world_hint=True
             ),
         )
 
@@ -1499,12 +1499,12 @@ class TestRTRWaitForSessions(TestModules):
         return {"status_code": 201, "body": {"batch_id": "b", "resources": resources}}
 
     def test_has_write_hints(self):
-        server = FastMCP("rtr")
+        server = MCPServer("rtr")
         self.module.register_tools(server)
         self.assertEqual(
             server._tool_manager._tools["falcon_wait_for_rtr_sessions"].annotations,
             ToolAnnotations(
-                readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=True
+                read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=True
             ),
         )
 

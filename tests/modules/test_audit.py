@@ -88,7 +88,7 @@ class TestAuditModule(TestModules):
         self.module.register_tools(self.mock_server)
         for call in self.mock_server.add_tool.call_args_list:
             with self.subTest(tool=call.kwargs["name"]):
-                self.assertIs(call.kwargs["annotations"].readOnlyHint, True)
+                self.assertIs(call.kwargs["annotations"].read_only_hint, True)
 
     def test_search_builds_the_job_body_and_returns_the_first_page(self, _sleep):
         records = [{"event_id": "e1", "category": "cases"}]

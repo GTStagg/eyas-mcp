@@ -70,10 +70,10 @@ class TestSandboxModule(TestModules):
                 self.assert_tool_annotations(
                     name,
                     ToolAnnotations(
-                        readOnlyHint=False,
-                        destructiveHint=destructive,
-                        idempotentHint=idempotent,
-                        openWorldHint=True,
+                        read_only_hint=False,
+                        destructive_hint=destructive,
+                        idempotent_hint=idempotent,
+                        open_world_hint=True,
                     ),
                 )
 

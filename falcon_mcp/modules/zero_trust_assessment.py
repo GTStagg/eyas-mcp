@@ -7,7 +7,7 @@ hardening signals for hosts.
 
 from typing import Any
 
-from mcp.server import FastMCP
+from mcp.server import MCPServer
 from pydantic import Field
 
 from falcon_mcp.common.errors import _format_error_response
@@ -37,7 +37,7 @@ def _missing_aids(requested: list[str], records: list[dict[str, Any]]) -> list[s
 class ZeroTrustAssessmentModule(BaseModule):
     """Module for Zero Trust Assessment operations."""
 
-    def register_tools(self, server: FastMCP) -> None:
+    def register_tools(self, server: MCPServer) -> None:
         """Register tools with the MCP server.
 
         Args:

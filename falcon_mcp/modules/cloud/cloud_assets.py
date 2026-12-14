@@ -3,9 +3,9 @@
 from textwrap import dedent
 from typing import Any
 
-from mcp.server import FastMCP
-from mcp.server.fastmcp.resources import TextResource
-from pydantic import AnyUrl, Field
+from mcp.server import MCPServer
+from mcp.server.mcpserver.resources import TextResource
+from pydantic import Field
 
 from falcon_mcp.modules.cloud.cloud_base import _CloudBase
 from falcon_mcp.resources.cloud import SEARCH_CSPM_ASSETS_FQL_DOCUMENTATION
@@ -14,14 +14,14 @@ from falcon_mcp.resources.cloud import SEARCH_CSPM_ASSETS_FQL_DOCUMENTATION
 class _CloudAssetsMixin(_CloudBase):
     """Tools for querying CSPM cloud asset inventory."""
 
-    def register_tools(self, server: FastMCP) -> None:
+    def register_tools(self, server: MCPServer) -> None:
         super().register_tools(server)
         self._add_tool(server=server, method=self.search_cspm_assets, name="search_cspm_assets")
 
-    def register_resources(self, server: FastMCP) -> None:
+    def register_resources(self, server: MCPServer) -> None:
         super().register_resources(server)
         self._add_resource(server, TextResource(
-            uri=AnyUrl("falcon://cloud/cspm-assets/fql-guide"),
+            uri="falcon://cloud/cspm-assets/fql-guide",
             name="falcon_search_cspm_assets_fql_guide",
             description=(
                 "Contains the guide for the `filter` param of the "

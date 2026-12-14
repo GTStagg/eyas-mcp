@@ -342,7 +342,7 @@ class TestNGSIEMModule(TestModules):
     def test_search_ngsiem_default_repository(self, mock_sleep):
         """Test that the repository parameter defaults to 'search-all'.
 
-        Note: When calling module methods directly (not through FastMCP), Pydantic
+        Note: When calling module methods directly (not through MCPServer), Pydantic
         Field defaults are not auto-resolved. This test verifies the Field definition
         has the correct default, and that passing 'search-all' explicitly works.
         """

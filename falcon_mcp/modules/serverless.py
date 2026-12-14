@@ -7,9 +7,9 @@ This module provides tools for accessing and managing CrowdStrike Falcon Serverl
 from textwrap import dedent
 from typing import Any
 
-from mcp.server import FastMCP
-from mcp.server.fastmcp.resources import TextResource
-from pydantic import AnyUrl, Field
+from mcp.server import MCPServer
+from mcp.server.mcpserver.resources import TextResource
+from pydantic import Field
 
 from falcon_mcp.common.errors import handle_api_response
 from falcon_mcp.common.logging import get_logger
@@ -23,7 +23,7 @@ logger = get_logger(__name__)
 class ServerlessModule(BaseModule):
     """Module for accessing and managing CrowdStrike Falcon Serverless Vulnerabilities."""
 
-    def register_tools(self, server: FastMCP) -> None:
+    def register_tools(self, server: MCPServer) -> None:
         """Register tools with the MCP server.
 
         Args:
@@ -36,14 +36,14 @@ class ServerlessModule(BaseModule):
             name="search_serverless_vulnerabilities",
         )
 
-    def register_resources(self, server: FastMCP) -> None:
+    def register_resources(self, server: MCPServer) -> None:
         """Register resources with the MCP server.
 
         Args:
             server: MCP server instance
         """
         serverless_vulnerabilities_fql_resource = TextResource(
-            uri=AnyUrl("falcon://serverless/vulnerabilities/fql-guide"),
+            uri="falcon://serverless/vulnerabilities/fql-guide",
             name="falcon_serverless_vulnerabilities_fql_guide",
             description="Contains the guide for the `filter` param of the `falcon_search_serverless_vulnerabilities` tool.",
             text=SERVERLESS_VULNERABILITIES_FQL_DOCUMENTATION,

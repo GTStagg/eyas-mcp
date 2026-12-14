@@ -20,7 +20,7 @@ from typing import Any, TypeVar
 from unittest.mock import MagicMock, patch
 
 import anyio
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import Context, MCPServer
 
 from falcon_mcp.client import FalconClient
 from falcon_mcp.dynamic import DynamicMode
@@ -49,7 +49,7 @@ def run_async(coro: Coroutine[Any, Any, _T]) -> _T:
 class _SleepingModule(BaseModule):
     """A module with one sync tool that blocks on client.command (like real handlers)."""
 
-    def register_tools(self, server: FastMCP) -> None:
+    def register_tools(self, server: MCPServer) -> None:
         self._add_tool(server=server, method=self.slow_tool, name="slow_tool")
 
     def slow_tool(self) -> dict[str, Any]:
@@ -100,7 +100,7 @@ class TestStandardModeConcurrency(unittest.TestCase):
     """Standard mode: module tools registered via _add_tool run concurrently."""
 
     def _build_tool(self):
-        server = FastMCP("test")
+        server = MCPServer("test")
         module = _SleepingModule(_make_sleeping_client())
         module.register_tools(server)
         return server._tool_manager._tools["falcon_slow_tool"]
@@ -114,7 +114,7 @@ class TestStandardModeConcurrency(unittest.TestCase):
 
         async def fire_all() -> float:
             start = time.monotonic()
-            await asyncio.gather(*(tool.run({}) for _ in range(CONCURRENCY)))
+            await asyncio.gather(*(tool.run({}, Context()) for _ in range(CONCURRENCY)))
             return time.monotonic() - start
 
         elapsed = run_async(fire_all())
@@ -130,7 +130,7 @@ class TestDynamicModeConcurrency(unittest.TestCase):
     """Dynamic mode: falcon_execute_tool dispatches to the same wrapped handlers."""
 
     def _build_dynamic(self):
-        server = FastMCP("test")
+        server = MCPServer("test")
         modules = {"sleeping": _SleepingModule(_make_sleeping_client())}
         dynamic = DynamicMode(modules, server)
         return dynamic

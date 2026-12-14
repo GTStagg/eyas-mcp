@@ -17,10 +17,10 @@ import asyncio
 import os
 from typing import Any
 
-from mcp.server import FastMCP
-from mcp.server.fastmcp.resources import TextResource
+from mcp.server import MCPServer
+from mcp.server.mcpserver.resources import TextResource
 from mcp.types import ToolAnnotations
-from pydantic import AnyUrl, Field
+from pydantic import Field
 
 from falcon_mcp.common.errors import _format_error_response, handle_api_response
 from falcon_mcp.common.logging import get_logger
@@ -65,7 +65,7 @@ TIMEOUT_SECONDS = int(os.environ.get("FALCON_MCP_AGENTWORKS_TIMEOUT", "45"))
 class AgentworksModule(BaseModule):
     """Module for calling and observing CrowdStrike AgentWorks agents."""
 
-    def register_tools(self, server: FastMCP) -> None:
+    def register_tools(self, server: MCPServer) -> None:
         """Register tools with the MCP server.
 
         Args:
@@ -102,21 +102,21 @@ class AgentworksModule(BaseModule):
             method=self.invoke_agentworks_agent,
             name="invoke_agentworks_agent",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=True,
-                idempotentHint=False,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=True,
+                idempotent_hint=False,
+                open_world_hint=True,
             ),
         )
 
-    def register_resources(self, server: FastMCP) -> None:
+    def register_resources(self, server: MCPServer) -> None:
         """Register resources with the MCP server.
 
         Args:
             server: MCP server instance
         """
         agents_fql_resource = TextResource(
-            uri=AnyUrl("falcon://agentworks/agents/fql-guide"),
+            uri="falcon://agentworks/agents/fql-guide",
             name="falcon_search_agentworks_agents_fql_guide",
             description=(
                 "Contains the guide for the `filter` param of the "
@@ -126,7 +126,7 @@ class AgentworksModule(BaseModule):
         )
 
         agent_versions_fql_resource = TextResource(
-            uri=AnyUrl("falcon://agentworks/agent-versions/fql-guide"),
+            uri="falcon://agentworks/agent-versions/fql-guide",
             name="falcon_search_agentworks_agent_versions_fql_guide",
             description=(
                 "Contains the guide for the `filter` param of the "
@@ -136,7 +136,7 @@ class AgentworksModule(BaseModule):
         )
 
         spans_fql_resource = TextResource(
-            uri=AnyUrl("falcon://agentworks/spans/fql-guide"),
+            uri="falcon://agentworks/spans/fql-guide",
             name="falcon_search_agentworks_spans_fql_guide",
             description=(
                 "Contains the guide for the `filter` param of the "

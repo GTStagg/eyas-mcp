@@ -7,10 +7,10 @@ This module provides tools for searching and managing firewall rules and rule gr
 from textwrap import dedent
 from typing import Any
 
-from mcp.server import FastMCP
-from mcp.server.fastmcp.resources import TextResource
+from mcp.server import MCPServer
+from mcp.server.mcpserver.resources import TextResource
 from mcp.types import ToolAnnotations
-from pydantic import AnyUrl, Field
+from pydantic import Field
 
 from falcon_mcp.common.errors import _format_error_response
 from falcon_mcp.modules.base import BaseModule
@@ -20,7 +20,7 @@ from falcon_mcp.resources.firewall import SEARCH_FIREWALL_RULES_FQL_DOCUMENTATIO
 class FirewallModule(BaseModule):
     """Module for Firewall Management operations via FalconPy."""
 
-    def register_tools(self, server: FastMCP) -> None:
+    def register_tools(self, server: MCPServer) -> None:
         """Register tools with the MCP server.
 
         Args:
@@ -49,10 +49,10 @@ class FirewallModule(BaseModule):
             method=self.create_firewall_rule_group,
             name="create_firewall_rule_group",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=False,
-                idempotentHint=False,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=False,
+                idempotent_hint=False,
+                open_world_hint=True,
             ),
         )
 
@@ -61,21 +61,21 @@ class FirewallModule(BaseModule):
             method=self.delete_firewall_rule_groups,
             name="delete_firewall_rule_groups",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=True,
-                idempotentHint=True,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=True,
+                idempotent_hint=True,
+                open_world_hint=True,
             ),
         )
 
-    def register_resources(self, server: FastMCP) -> None:
+    def register_resources(self, server: MCPServer) -> None:
         """Register resources with the MCP server.
 
         Args:
             server: MCP server instance
         """
         search_firewall_rules_fql_resource = TextResource(
-            uri=AnyUrl("falcon://firewall/rules/fql-guide"),
+            uri="falcon://firewall/rules/fql-guide",
             name="falcon_search_firewall_rules_fql_guide",
             description="Contains the guide for the `filter` param of firewall search tools.",
             text=SEARCH_FIREWALL_RULES_FQL_DOCUMENTATION,

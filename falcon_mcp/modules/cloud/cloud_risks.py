@@ -2,9 +2,9 @@
 
 from typing import Any
 
-from mcp.server import FastMCP
-from mcp.server.fastmcp.resources import TextResource
-from pydantic import AnyUrl, Field
+from mcp.server import MCPServer
+from mcp.server.mcpserver.resources import TextResource
+from pydantic import Field
 
 from falcon_mcp.common.errors import handle_api_response
 from falcon_mcp.common.utils import prepare_api_parameters
@@ -15,16 +15,16 @@ from falcon_mcp.resources.cloud import CLOUD_RISKS_FQL_DOCUMENTATION
 class _CloudRisksMixin(_CloudBase):
     """Tools for querying cloud risks and cloud groups."""
 
-    def register_tools(self, server: FastMCP) -> None:
+    def register_tools(self, server: MCPServer) -> None:
         super().register_tools(server)
         self._add_tool(server=server, method=self.search_cloud_risks, name="search_cloud_risks")
         self._add_tool(server=server, method=self.search_cloud_groups, name="search_cloud_groups")
         self._add_tool(server=server, method=self.get_cloud_groups, name="get_cloud_groups")
 
-    def register_resources(self, server: FastMCP) -> None:
+    def register_resources(self, server: MCPServer) -> None:
         super().register_resources(server)
         self._add_resource(server, TextResource(
-            uri=AnyUrl("falcon://cloud/cloud-risks/fql-guide"),
+            uri="falcon://cloud/cloud-risks/fql-guide",
             name="falcon_search_cloud_risks_fql_guide",
             description="Contains the guide for the `filter` param of the `falcon_search_cloud_risks` tool.",
             text=CLOUD_RISKS_FQL_DOCUMENTATION,

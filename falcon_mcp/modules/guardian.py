@@ -21,9 +21,9 @@ from functools import partial
 from typing import Any, Literal
 
 import anyio
-from mcp.server import FastMCP
-from mcp.server.fastmcp.resources import TextResource
-from pydantic import AnyUrl, Field
+from mcp.server import MCPServer
+from mcp.server.mcpserver.resources import TextResource
+from pydantic import Field
 
 from falcon_mcp.common.logging import get_logger
 from falcon_mcp.common.utils import unwrap_field_default
@@ -657,7 +657,7 @@ class GuardianModule(BaseModule):
             pagination=self._extract_pagination(response),
         )
 
-    def register_tools(self, server: FastMCP) -> None:
+    def register_tools(self, server: MCPServer) -> None:
         """Register Guardian tools with the MCP server."""
         self._add_tool(server=server, method=self.search_guardian_agents, name="search_guardian_agents")
         self._add_tool(server=server, method=self.get_guardian_agent, name="get_guardian_agent")
@@ -712,10 +712,10 @@ class GuardianModule(BaseModule):
             server=server, method=self.count_guardian_usage, name="count_guardian_usage"
         )
 
-    def register_resources(self, server: FastMCP) -> None:
+    def register_resources(self, server: MCPServer) -> None:
         """Register Guardian resources with the MCP server."""
         query_guide_resource = TextResource(
-            uri=AnyUrl("falcon://guardian/events/query-guide"),
+            uri="falcon://guardian/events/query-guide",
             name="falcon_guardian_query_guide",
             description="Guardian API reference for the AI entity and LogScale event query endpoints. Use this when choosing endpoints and parameters for the Guardian tools.",
             text=QUERY_GUIDE_DOCUMENTATION,
@@ -723,7 +723,7 @@ class GuardianModule(BaseModule):
         self._add_resource(server, query_guide_resource)
 
         schema_resource = TextResource(
-            uri=AnyUrl("falcon://guardian/entities/schema-guide"),
+            uri="falcon://guardian/entities/schema-guide",
             name="falcon_guardian_entity_schema",
             description="AI vertex and edge field reference. Shows available fields for AIAgent, AISession, AITool, AIModel, AISkill, MCPServer, AIPrompt entities.",
             text=ENTITY_SCHEMA_DOCUMENTATION,
@@ -731,7 +731,7 @@ class GuardianModule(BaseModule):
         self._add_resource(server, schema_resource)
 
         inventory_schema_resource = TextResource(
-            uri=AnyUrl("falcon://guardian/inventory/schema-guide"),
+            uri="falcon://guardian/inventory/schema-guide",
             name="falcon_guardian_inventory_schema",
             description="AI entity and LogScale event field reference. Shows available fields for the AIAgent/AIAgentSession/AITool/AISkillFrontmatter/MCPServerName/AIAgentInstallation/AIModelName/AIAgentOSUser entity store and the LogScale AgenticSessionStart/AgenticToolRequest/AgenticUserPromptSubmit events.",
             text=AGENTIC_INVENTORY_SCHEMA_DOCUMENTATION,
@@ -739,7 +739,7 @@ class GuardianModule(BaseModule):
         self._add_resource(server, inventory_schema_resource)
 
         examples_resource = TextResource(
-            uri=AnyUrl("falcon://guardian/events/examples-guide"),
+            uri="falcon://guardian/events/examples-guide",
             name="falcon_guardian_example_queries",
             description="Example Guardian queries for common AI activity questions. Reference these when choosing Guardian tools and parameters.",
             text=EXAMPLE_QUERIES_DOCUMENTATION,

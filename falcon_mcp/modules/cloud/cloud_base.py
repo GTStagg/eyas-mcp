@@ -3,7 +3,7 @@
 import time
 from typing import Any
 
-from mcp.server import FastMCP
+from mcp.server import MCPServer
 
 from falcon_mcp.common.errors import handle_api_response
 from falcon_mcp.common.logging import get_logger
@@ -31,7 +31,7 @@ class _CloudBase(BaseModule):
         super().__init__(client)
         self._pfm_rules_cache: dict[str, tuple[float, list[dict[str, Any]]]] = {}
 
-    def register_tools(self, server: FastMCP) -> None:
+    def register_tools(self, server: MCPServer) -> None:
         """Terminate the cooperative ``super().register_tools()`` chain.
 
         Each cloud mixin registers its own tools and then delegates to ``super()``;

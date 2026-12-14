@@ -7,9 +7,9 @@ This module provides tools for accessing and managing CrowdStrike Falcon Spotlig
 from textwrap import dedent
 from typing import Any
 
-from mcp.server import FastMCP
-from mcp.server.fastmcp.resources import TextResource
-from pydantic import AnyUrl, Field
+from mcp.server import MCPServer
+from mcp.server.mcpserver.resources import TextResource
+from pydantic import Field
 
 from falcon_mcp.common.logging import get_logger
 from falcon_mcp.modules.base import BaseModule
@@ -24,7 +24,7 @@ logger = get_logger(__name__)
 class SpotlightModule(BaseModule):
     """Module for accessing and managing CrowdStrike Falcon Spotlight vulnerabilities."""
 
-    def register_tools(self, server: FastMCP) -> None:
+    def register_tools(self, server: MCPServer) -> None:
         """Register tools with the MCP server.
 
         Args:
@@ -42,14 +42,14 @@ class SpotlightModule(BaseModule):
             name="get_installed_patches",
         )
 
-    def register_resources(self, server: FastMCP) -> None:
+    def register_resources(self, server: MCPServer) -> None:
         """Register resources with the MCP server.
 
         Args:
             server: MCP server instance
         """
         search_vulnerabilities_fql_resource = TextResource(
-            uri=AnyUrl("falcon://spotlight/vulnerabilities/fql-guide"),
+            uri="falcon://spotlight/vulnerabilities/fql-guide",
             name="falcon_search_vulnerabilities_fql_guide",
             description="Contains the guide for the `filter` param of the `falcon_search_vulnerabilities` tool.",
             text=SEARCH_VULNERABILITIES_FQL_DOCUMENTATION,
@@ -62,7 +62,7 @@ class SpotlightModule(BaseModule):
         self._add_resource(
             server,
             TextResource(
-                uri=AnyUrl("falcon://spotlight/installed-patches/fql-guide"),
+                uri="falcon://spotlight/installed-patches/fql-guide",
                 name="falcon_get_installed_patches_fql_guide",
                 description="Contains the guide for the `filter` param of the `falcon_get_installed_patches` tool.",
                 text=INSTALLED_PATCHES_FQL_DOCUMENTATION,

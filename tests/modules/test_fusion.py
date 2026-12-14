@@ -13,10 +13,10 @@ from tests.modules.utils.test_modules import TestModules
 # Annotations for the execute tool: a workflow's action graph is authored
 # elsewhere, so its reachable effect is destructive and not idempotent.
 _EXECUTE_ANNOTATIONS = ToolAnnotations(
-    readOnlyHint=False,
-    destructiveHint=True,
-    idempotentHint=False,
-    openWorldHint=True,
+    read_only_hint=False,
+    destructive_hint=True,
+    idempotent_hint=False,
+    open_world_hint=True,
 )
 
 

@@ -23,10 +23,10 @@ Required API Scopes:
 
 from typing import Any, Literal
 
-from mcp.server import FastMCP
-from mcp.server.fastmcp.resources import TextResource
+from mcp.server import MCPServer
+from mcp.server.mcpserver.resources import TextResource
 from mcp.types import ToolAnnotations
-from pydantic import AnyUrl, Field
+from pydantic import Field
 
 from falcon_mcp.common.errors import _format_error_response, handle_api_response
 from falcon_mcp.common.logging import get_logger
@@ -396,7 +396,7 @@ class PoliciesModule(BaseModule):
         "device_control": {"created_by", "modified_by"},
     }
 
-    def register_tools(self, server: FastMCP) -> None:
+    def register_tools(self, server: MCPServer) -> None:
         """Register tools with the MCP server.
 
         Args:
@@ -431,10 +431,10 @@ class PoliciesModule(BaseModule):
             method=self.create_policy,
             name="create_policy",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=False,
-                idempotentHint=False,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=False,
+                idempotent_hint=False,
+                open_world_hint=True,
             ),
         )
 
@@ -443,10 +443,10 @@ class PoliciesModule(BaseModule):
             method=self.update_policy,
             name="update_policy",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=True,
-                idempotentHint=False,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=True,
+                idempotent_hint=False,
+                open_world_hint=True,
             ),
         )
 
@@ -455,10 +455,10 @@ class PoliciesModule(BaseModule):
             method=self.delete_policies,
             name="delete_policies",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=True,
-                idempotentHint=True,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=True,
+                idempotent_hint=True,
+                open_world_hint=True,
             ),
         )
 
@@ -467,10 +467,10 @@ class PoliciesModule(BaseModule):
             method=self.perform_policy_action,
             name="perform_policy_action",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=True,
-                idempotentHint=False,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=True,
+                idempotent_hint=False,
+                open_world_hint=True,
             ),
         )
 
@@ -479,21 +479,21 @@ class PoliciesModule(BaseModule):
             method=self.set_policy_precedence,
             name="set_policy_precedence",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=True,
-                idempotentHint=False,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=True,
+                idempotent_hint=False,
+                open_world_hint=True,
             ),
         )
 
-    def register_resources(self, server: FastMCP) -> None:
+    def register_resources(self, server: MCPServer) -> None:
         """Register resources with the MCP server.
 
         Args:
             server: MCP server instance
         """
         search_policies_fql_resource = TextResource(
-            uri=AnyUrl("falcon://policies/search/fql-guide"),
+            uri="falcon://policies/search/fql-guide",
             name="falcon_search_policies_fql_guide",
             description="Contains the guide for the `filter` param of the `falcon_search_policies` tool.",
             text=SEARCH_POLICIES_FQL_DOCUMENTATION,

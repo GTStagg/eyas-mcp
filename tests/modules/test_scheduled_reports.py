@@ -464,10 +464,10 @@ class TestScheduledReportsModule(TestModules):
         self.assert_tool_annotations(
             "falcon_launch_scheduled_report",
             ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=False,
-                idempotentHint=False,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=False,
+                idempotent_hint=False,
+                open_world_hint=True,
             ),
         )
 

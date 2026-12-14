@@ -12,7 +12,7 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 from falconpy._endpoint import api_endpoints
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
 from falcon_mcp import registry
 from falcon_mcp.dynamic import DynamicMode
@@ -98,7 +98,7 @@ def _modules() -> dict[str, type[BaseModule]]:
 def _tools():
     """Yield (module name, module class, tool) for every registered tool."""
     for name, cls in sorted(_modules().items()):
-        server = FastMCP("safety")
+        server = MCPServer("safety")
         cls(MagicMock()).register_tools(server)
         for tool in server._tool_manager._tools.values():
             yield name, cls, tool
@@ -175,7 +175,7 @@ class TestToolHintsMatchOperations(unittest.TestCase):
 
     def test_read_only_tools_reach_only_read_operations(self):
         for _, cls, tool in self.tools:
-            if tool.annotations.readOnlyHint is not True:
+            if tool.annotations.read_only_hint is not True:
                 continue
             with self.subTest(tool=tool.name):
                 writes = {
@@ -190,22 +190,22 @@ class TestToolHintsMatchOperations(unittest.TestCase):
         for module, cls, tool in self.tools:
             if module == "guardian":
                 with self.subTest(tool=tool.name):
-                    self.assertIs(tool.annotations.readOnlyHint, True)
+                    self.assertIs(tool.annotations.read_only_hint, True)
                     self.assertNotIn("override:POST", _operations(tool, cls))
 
     def test_write_names_are_not_marked_read_only(self):
         for _, _, tool in self.tools:
             if WRITE_NAME.match(tool.name):
                 with self.subTest(tool=tool.name):
-                    self.assertIs(tool.annotations.readOnlyHint, False)
+                    self.assertIs(tool.annotations.read_only_hint, False)
 
     def test_write_tools_state_every_hint(self):
         for _, _, tool in self.tools:
-            if tool.annotations.readOnlyHint is not True:
+            if tool.annotations.read_only_hint is not True:
                 with self.subTest(tool=tool.name):
-                    self.assertIs(tool.annotations.readOnlyHint, False)
-                    self.assertIsNotNone(tool.annotations.destructiveHint)
-                    self.assertIsNotNone(tool.annotations.idempotentHint)
+                    self.assertIs(tool.annotations.read_only_hint, False)
+                    self.assertIsNotNone(tool.annotations.destructive_hint)
+                    self.assertIsNotNone(tool.annotations.idempotent_hint)
 
     def test_reviewed_reads_are_real_operations(self):
         """A renamed operation must not leave a stale entry on the reviewed list."""
@@ -232,7 +232,7 @@ class TestReadOnlySurface(unittest.TestCase):
         self.assertTrue(tools)
         for tool in tools:
             with self.subTest(tool=tool.name):
-                self.assertIs(tool.annotations.readOnlyHint, True)
+                self.assertIs(tool.annotations.read_only_hint, True)
 
     def test_dynamic_execute_refuses_write_tools_when_read_only(self, _mock_client):
         client = MagicMock()
@@ -240,7 +240,7 @@ class TestReadOnlySurface(unittest.TestCase):
         dynamic = DynamicMode(modules, MagicMock(), ToolPolicy(read_only=True))
 
         write_tools = sorted(
-            tool.name for _, _, tool in _tools() if tool.annotations.readOnlyHint is not True
+            tool.name for _, _, tool in _tools() if tool.annotations.read_only_hint is not True
         )
         self.assertTrue(write_tools)
         for name in write_tools:

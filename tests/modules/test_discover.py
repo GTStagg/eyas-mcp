@@ -5,7 +5,7 @@ Unit tests for the Discover module.
 import unittest
 from unittest.mock import MagicMock
 
-from mcp.server import FastMCP
+from mcp.server import MCPServer
 
 from falcon_mcp.client import FalconClient
 from falcon_mcp.modules.base import READ_ONLY_ANNOTATIONS
@@ -20,7 +20,7 @@ class TestDiscoverModule(unittest.TestCase):
         """Set up test fixtures."""
         self.client = MagicMock(spec=FalconClient)
         self.module = DiscoverModule(self.client)
-        self.server = MagicMock(spec=FastMCP)
+        self.server = MagicMock(spec=MCPServer)
 
     def test_register_tools(self):
         """Test that tools are registered correctly."""

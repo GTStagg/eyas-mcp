@@ -10,7 +10,7 @@ from collections.abc import Coroutine
 from typing import Any, TypeVar
 from unittest.mock import MagicMock, patch
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
 from falcon_mcp import registry
 from falcon_mcp.dynamic import DynamicMode, DynamicToolCatalog
@@ -460,7 +460,7 @@ class TestSearchToolsTwoModeEnvelope(unittest.TestCase):
         disagree, every measurement taken against the catalog describes a window no
         client ever sees.
         """
-        server = FastMCP("probe")
+        server = MCPServer("probe")
         self.dynamic.server = server
         self.dynamic.register()
         declared = server._tool_manager._tools["falcon_search_tools"].parameters[
@@ -1317,7 +1317,7 @@ class TestDynamicServerIntegration(unittest.TestCase):
         registry.discover_modules()
 
     @patch("falcon_mcp.server.FalconClient")
-    @patch("falcon_mcp.server.FastMCP")
+    @patch("falcon_mcp.server.MCPServer")
     def test_dynamic_mode_registers_three_tools(self, mock_fastmcp, mock_client):
         from falcon_mcp.server import FalconMCPServer
 
@@ -1345,7 +1345,7 @@ class TestDynamicServerIntegration(unittest.TestCase):
         self.assertNotIn("falcon_list_enabled_modules", tool_names)
 
     @patch("falcon_mcp.server.FalconClient")
-    @patch("falcon_mcp.server.FastMCP")
+    @patch("falcon_mcp.server.MCPServer")
     def test_normal_mode_does_not_have_dynamic_tools(self, mock_fastmcp, mock_client):
         from falcon_mcp.server import FalconMCPServer
 
@@ -1375,7 +1375,7 @@ class TestDynamicServerIntegration(unittest.TestCase):
         self.assertIn("falcon_search_detections", tool_names)
 
     @patch("falcon_mcp.server.FalconClient")
-    @patch("falcon_mcp.server.FastMCP")
+    @patch("falcon_mcp.server.MCPServer")
     def test_dynamic_mode_still_registers_resources(self, mock_fastmcp, mock_client):
         from falcon_mcp.server import FalconMCPServer
 
@@ -1394,7 +1394,7 @@ class TestDynamicServerIntegration(unittest.TestCase):
         mock_server_instance.add_resource.assert_called()
 
     @patch("falcon_mcp.server.FalconClient")
-    @patch("falcon_mcp.server.FastMCP")
+    @patch("falcon_mcp.server.MCPServer")
     def test_dynamic_instructions_describe_the_three_step_loop(
         self, mock_fastmcp, mock_client
     ):
@@ -1418,7 +1418,7 @@ class TestDynamicServerIntegration(unittest.TestCase):
         self.assertIn("no parameters", instructions)
 
     @patch("falcon_mcp.server.FalconClient")
-    @patch("falcon_mcp.server.FastMCP")
+    @patch("falcon_mcp.server.MCPServer")
     def test_normal_mode_instructions_omit_the_dynamic_loop(
         self, mock_fastmcp, mock_client
     ):
@@ -1436,7 +1436,7 @@ class TestDynamicServerIntegration(unittest.TestCase):
         self.assertNotIn("falcon_search_tools", instructions)
 
     @patch("falcon_mcp.server.FalconClient")
-    @patch("falcon_mcp.server.FastMCP")
+    @patch("falcon_mcp.server.MCPServer")
     def test_normal_mode_instructions_carry_the_cross_cutting_facts(
         self, mock_fastmcp, mock_client
     ):
@@ -1470,7 +1470,7 @@ class TestDynamicServerIntegration(unittest.TestCase):
         self.assertIn("Confirm", instructions)
 
     @patch("falcon_mcp.server.FalconClient")
-    @patch("falcon_mcp.server.FastMCP")
+    @patch("falcon_mcp.server.MCPServer")
     def test_dynamic_mode_instructions_keep_the_shared_base(
         self, mock_fastmcp, mock_client
     ):
@@ -1496,7 +1496,7 @@ class TestDynamicServerIntegration(unittest.TestCase):
         self.assertIn("falcon_execute_tool", instructions)
 
     @patch("falcon_mcp.server.FalconClient")
-    @patch("falcon_mcp.server.FastMCP")
+    @patch("falcon_mcp.server.MCPServer")
     def test_instructions_reuse_the_dynamic_mode_filter_hint_suffix(
         self, mock_fastmcp, mock_client
     ):

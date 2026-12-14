@@ -24,7 +24,7 @@ WRITE_TOOLS = [
     "falcon_add_message_center_case_attachment",
 ]
 MESSAGE_ANNOTATIONS = ToolAnnotations(
-    readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=True
+    read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=True
 )
 USER = "01234567-89ab-cdef-0123-456789abcdef"
 CASE_ID = "Abc123Def4567"

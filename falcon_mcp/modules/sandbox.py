@@ -12,10 +12,10 @@ import binascii
 import re
 from typing import Any
 
-from mcp.server import FastMCP
-from mcp.server.fastmcp.resources import TextResource
+from mcp.server import MCPServer
+from mcp.server.mcpserver.resources import TextResource
 from mcp.types import ToolAnnotations
-from pydantic import AnyUrl, Field
+from pydantic import Field
 
 from falcon_mcp.common.errors import _format_error_response, handle_api_response
 from falcon_mcp.common.logging import get_logger
@@ -165,7 +165,7 @@ def _trim_sandbox(sandbox: dict[str, Any], include_informative: bool) -> dict[st
 class SandboxModule(BaseModule):
     """Module for Falcon Sandbox analysis."""
 
-    def register_tools(self, server: FastMCP) -> None:
+    def register_tools(self, server: MCPServer) -> None:
         """Register tools with the MCP server.
 
         Args:
@@ -182,7 +182,7 @@ class SandboxModule(BaseModule):
             method=self.submit_to_sandbox,
             name="submit_to_sandbox",
             annotations=ToolAnnotations(
-                readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=True
+                read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=True
             ),
         )
         self._add_tool(
@@ -190,7 +190,7 @@ class SandboxModule(BaseModule):
             method=self.upload_sandbox_sample,
             name="upload_sandbox_sample",
             annotations=ToolAnnotations(
-                readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=True
+                read_only_hint=False, destructive_hint=False, idempotent_hint=True, open_world_hint=True
             ),
         )
         self._add_tool(
@@ -198,7 +198,7 @@ class SandboxModule(BaseModule):
             method=self.delete_sandbox_report,
             name="delete_sandbox_report",
             annotations=ToolAnnotations(
-                readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=True
+                read_only_hint=False, destructive_hint=True, idempotent_hint=True, open_world_hint=True
             ),
         )
         self._add_tool(
@@ -206,11 +206,11 @@ class SandboxModule(BaseModule):
             method=self.delete_sandbox_sample,
             name="delete_sandbox_sample",
             annotations=ToolAnnotations(
-                readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=True
+                read_only_hint=False, destructive_hint=True, idempotent_hint=True, open_world_hint=True
             ),
         )
 
-    def register_resources(self, server: FastMCP) -> None:
+    def register_resources(self, server: MCPServer) -> None:
         """Register resources with the MCP server.
 
         Args:
@@ -219,7 +219,7 @@ class SandboxModule(BaseModule):
         self._add_resource(
             server,
             TextResource(
-                uri=AnyUrl(FQL_GUIDE_URI),
+                uri=FQL_GUIDE_URI,
                 name="falcon_sandbox_fql_guide",
                 description=(
                     "Contains the guide for the `filter` param of the "

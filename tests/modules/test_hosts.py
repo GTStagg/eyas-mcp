@@ -50,7 +50,7 @@ class TestHostsModule(TestModules):
             "falcon_search_hidden_hosts",
         ):
             with self.subTest(tool=name):
-                self.assertIs(self._annotations(name).readOnlyHint, True)
+                self.assertIs(self._annotations(name).read_only_hint, True)
         for name, destructive in (
             ("falcon_hide_hosts", True),
             ("falcon_unhide_hosts", False),
@@ -60,10 +60,10 @@ class TestHostsModule(TestModules):
                 self.assert_tool_annotations(
                     name,
                     ToolAnnotations(
-                        readOnlyHint=False,
-                        destructiveHint=destructive,
-                        idempotentHint=True,
-                        openWorldHint=True,
+                        read_only_hint=False,
+                        destructive_hint=destructive,
+                        idempotent_hint=True,
+                        open_world_hint=True,
                     ),
                 )
 
@@ -79,10 +79,10 @@ class TestHostsModule(TestModules):
         self.assert_tool_annotations(
             "falcon_contain_hosts",
             ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=True,
-                idempotentHint=True,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=True,
+                idempotent_hint=True,
+                open_world_hint=True,
             ),
         )
 
@@ -92,10 +92,10 @@ class TestHostsModule(TestModules):
         self.assert_tool_annotations(
             "falcon_lift_host_containment",
             ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=False,
-                idempotentHint=True,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=False,
+                idempotent_hint=True,
+                open_world_hint=True,
             ),
         )
 
@@ -105,10 +105,10 @@ class TestHostsModule(TestModules):
         self.assert_tool_annotations(
             "falcon_manage_host_grouping_tags",
             ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=True,
-                idempotentHint=True,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=True,
+                idempotent_hint=True,
+                open_world_hint=True,
             ),
         )
 

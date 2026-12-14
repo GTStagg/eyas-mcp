@@ -3,9 +3,9 @@
 from textwrap import dedent
 from typing import Any
 
-from mcp.server import FastMCP
-from mcp.server.fastmcp.resources import TextResource
-from pydantic import AnyUrl, Field
+from mcp.server import MCPServer
+from mcp.server.mcpserver.resources import TextResource
+from pydantic import Field
 
 from falcon_mcp.common.errors import handle_api_response
 from falcon_mcp.common.utils import prepare_api_parameters
@@ -19,16 +19,16 @@ from falcon_mcp.resources.cloud import (
 class _CloudContainersMixin(_CloudBase):
     """Tools for querying Kubernetes containers and image vulnerabilities."""
 
-    def register_tools(self, server: FastMCP) -> None:
+    def register_tools(self, server: MCPServer) -> None:
         super().register_tools(server)
         self._add_tool(server=server, method=self.search_kubernetes_containers, name="search_kubernetes_containers")
         self._add_tool(server=server, method=self.count_kubernetes_containers, name="count_kubernetes_containers")
         self._add_tool(server=server, method=self.search_images_vulnerabilities, name="search_images_vulnerabilities")
 
-    def register_resources(self, server: FastMCP) -> None:
+    def register_resources(self, server: MCPServer) -> None:
         super().register_resources(server)
         self._add_resource(server, TextResource(
-            uri=AnyUrl("falcon://cloud/kubernetes-containers/fql-guide"),
+            uri="falcon://cloud/kubernetes-containers/fql-guide",
             name="falcon_kubernetes_containers_fql_filter_guide",
             description=(
                 "Contains the guide for the `filter` param of the "
@@ -37,7 +37,7 @@ class _CloudContainersMixin(_CloudBase):
             text=KUBERNETES_CONTAINERS_FQL_DOCUMENTATION,
         ))
         self._add_resource(server, TextResource(
-            uri=AnyUrl("falcon://cloud/images-vulnerabilities/fql-guide"),
+            uri="falcon://cloud/images-vulnerabilities/fql-guide",
             name="falcon_images_vulnerabilities_fql_filter_guide",
             description=(
                 "Contains the guide for the `filter` param of the "

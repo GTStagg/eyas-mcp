@@ -63,10 +63,10 @@ class TestCasesModule(TestModules):
         self.module.register_tools(self.mock_server)
 
         mutating_annotations = ToolAnnotations(
-            readOnlyHint=False,
-            destructiveHint=False,
-            idempotentHint=False,
-            openWorldHint=True,
+            read_only_hint=False,
+            destructive_hint=False,
+            idempotent_hint=False,
+            open_world_hint=True,
         )
 
         for tool_name in [
@@ -79,10 +79,10 @@ class TestCasesModule(TestModules):
         # update_case can close or unassign a case and manage_case_tags can remove
         # tags, so both overwrite existing state rather than only adding to it.
         destructive_annotations = ToolAnnotations(
-            readOnlyHint=False,
-            destructiveHint=True,
-            idempotentHint=False,
-            openWorldHint=True,
+            read_only_hint=False,
+            destructive_hint=True,
+            idempotent_hint=False,
+            open_world_hint=True,
         )
         for tool_name in ["falcon_update_case", "falcon_manage_case_tags"]:
             self.assert_tool_annotations(tool_name, destructive_annotations)

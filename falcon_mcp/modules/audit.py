@@ -10,7 +10,7 @@ import re
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from mcp.server import FastMCP
+from mcp.server import MCPServer
 from pydantic import Field
 
 from falcon_mcp.common.errors import (
@@ -99,7 +99,7 @@ def _api_error(response: dict[str, Any], operation: str, message: str) -> dict[s
 class AuditModule(BaseModule):
     """Module for searching the Falcon audit log."""
 
-    def register_tools(self, server: FastMCP) -> None:
+    def register_tools(self, server: MCPServer) -> None:
         """Register tools with the MCP server.
 
         Args:

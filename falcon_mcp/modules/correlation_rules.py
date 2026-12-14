@@ -2,10 +2,10 @@
 
 from typing import Any
 
-from mcp.server import FastMCP
-from mcp.server.fastmcp.resources import TextResource
+from mcp.server import MCPServer
+from mcp.server.mcpserver.resources import TextResource
 from mcp.types import ToolAnnotations
-from pydantic import AnyUrl, Field
+from pydantic import Field
 
 from falcon_mcp.common.errors import _format_error_response, handle_api_response
 from falcon_mcp.common.logging import get_logger
@@ -18,7 +18,7 @@ logger = get_logger(__name__)
 class CorrelationRulesModule(BaseModule):
     """Module for managing NG-SIEM Correlation Rules."""
 
-    def register_tools(self, server: FastMCP) -> None:
+    def register_tools(self, server: MCPServer) -> None:
         self._add_tool(
             server=server,
             method=self.search_correlation_rules,
@@ -30,10 +30,10 @@ class CorrelationRulesModule(BaseModule):
             method=self.create_correlation_rule,
             name="create_correlation_rule",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=False,
-                idempotentHint=False,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=False,
+                idempotent_hint=False,
+                open_world_hint=True,
             ),
         )
 
@@ -42,10 +42,10 @@ class CorrelationRulesModule(BaseModule):
             method=self.update_correlation_rule,
             name="update_correlation_rule",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=True,
-                idempotentHint=True,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=True,
+                idempotent_hint=True,
+                open_world_hint=True,
             ),
         )
 
@@ -54,16 +54,16 @@ class CorrelationRulesModule(BaseModule):
             method=self.delete_correlation_rules,
             name="delete_correlation_rules",
             annotations=ToolAnnotations(
-                readOnlyHint=False,
-                destructiveHint=True,
-                idempotentHint=True,
-                openWorldHint=True,
+                read_only_hint=False,
+                destructive_hint=True,
+                idempotent_hint=True,
+                open_world_hint=True,
             ),
         )
 
-    def register_resources(self, server: FastMCP) -> None:
+    def register_resources(self, server: MCPServer) -> None:
         fql_resource = TextResource(
-            uri=AnyUrl("falcon://correlation-rules/search/fql-guide"),
+            uri="falcon://correlation-rules/search/fql-guide",
             name="falcon_search_correlation_rules_fql_guide",
             description="Contains the guide for the `filter` param of the `falcon_search_correlation_rules` tool.",
             text=SEARCH_CORRELATION_RULES_FQL_DOCUMENTATION,

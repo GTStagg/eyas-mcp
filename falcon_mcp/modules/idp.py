@@ -13,9 +13,9 @@ import re
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
-from mcp.server import FastMCP
-from mcp.server.fastmcp.resources import TextResource
-from pydantic import AnyUrl, Field
+from mcp.server import MCPServer
+from mcp.server.mcpserver.resources import TextResource
+from pydantic import Field
 
 from falcon_mcp.common.errors import _format_error_response
 from falcon_mcp.common.logging import get_logger
@@ -141,7 +141,7 @@ def _is_int_in_range(value: Any, low: int, high: int) -> bool:
 class IdpModule(BaseModule):
     """Module for accessing and managing CrowdStrike Falcon Identity Protection."""
 
-    def register_tools(self, server: FastMCP) -> None:
+    def register_tools(self, server: MCPServer) -> None:
         """Register IDP tools with the MCP server.
 
         Args:
@@ -184,7 +184,7 @@ class IdpModule(BaseModule):
             name="correlate_host_identity",
         )
 
-    def register_resources(self, server: FastMCP) -> None:
+    def register_resources(self, server: MCPServer) -> None:
         """Register IDP resources with the MCP server.
 
         Args:
@@ -193,7 +193,7 @@ class IdpModule(BaseModule):
         self._add_resource(
             server,
             TextResource(
-                uri=AnyUrl("falcon://idp/sensors/fql-guide"),
+                uri="falcon://idp/sensors/fql-guide",
                 name="falcon_search_idp_sensors_fql_guide",
                 description=(
                     "Contains the guide for the `filter` param of the "
