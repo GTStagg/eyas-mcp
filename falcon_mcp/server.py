@@ -20,6 +20,7 @@ from falcon_mcp.common.auth import (
     ASGIApp,
     auth_middleware,
     normalize_content_type_middleware,
+    origin_guard_middleware,
     strip_trailing_slash_middleware,
 )
 from falcon_mcp.common.fql import FQL_FILTER_HINT_SUFFIX
@@ -80,6 +81,7 @@ class FalconMCPServer:
         read_only: bool = False,
         allowed_tools: set[str] | None = None,
         excluded_tools: set[str] | None = None,
+        allowed_origins: set[str] | None = None,
     ):
         """Initialize the Falcon MCP server.
 
@@ -91,7 +93,8 @@ class FalconMCPServer:
             stateless_http: Enable stateless HTTP mode (creates new transport per request)
             client_id: Falcon API Client ID (defaults to FALCON_CLIENT_ID env var)
             client_secret: Falcon API Client Secret (defaults to FALCON_CLIENT_SECRET env var)
-            api_key: API key for HTTP transport authentication (x-api-key header)
+            api_key: API key for HTTP transport authentication (x-api-key header). None
+                means no authentication; an empty key stops an HTTP transport from starting.
             require_api_key: Refuse to start an HTTP transport without api_key. Off by
                 default, so existing deployments keep starting as before.
             host: Host to bind to for HTTP transports (default: 127.0.0.1)
@@ -102,6 +105,8 @@ class FalconMCPServer:
             read_only: Register only read-only tools, overriding allowed_tools
             allowed_tools: Additive allow-list of prefixed tool names.
             excluded_tools: Deny-list of prefixed tool names; wins over allowed_tools
+            allowed_origins: Web origins, such as https://app.example.com, that may call an
+                HTTP transport bound beyond loopback without api_key
 
         Raises:
             ValueError: If allowed_tools or excluded_tools name unknown tools
@@ -113,6 +118,7 @@ class FalconMCPServer:
         self.stateless_http = stateless_http
         self.api_key = api_key
         self.require_api_key = require_api_key
+        self.allowed_origins = allowed_origins or set()
         self.host = host
         self.port = port
         self.dynamic = dynamic
@@ -460,7 +466,18 @@ class FalconMCPServer:
 
         Args:
             app: The ASGI application from MCPServer
+
+        Raises:
+            ValueError: If the API key is empty, is required but missing, or an allowed
+                origin is malformed
         """
+        # A key that is set but blank means a variable or secret didn't resolve.
+        # Treating it as "no key" would start the open server it was meant to prevent.
+        if self.api_key is not None and not self.api_key.strip():
+            raise ValueError(
+                "--api-key (or FALCON_MCP_API_KEY) is set but empty. Give it a value, "
+                "or unset it to run without authentication."
+            )
         if self.require_api_key and not self.api_key:
             raise ValueError(
                 "--require-api-key is set but no API key was given. Set --api-key "
@@ -472,6 +489,9 @@ class FalconMCPServer:
             app = auth_middleware(app, self.api_key)
             logger.info("API key authentication enabled")
         elif self.host not in _LOOPBACK_HOSTS:
+            # The SDK checks Host and Origin only on a loopback bind, so without a key
+            # this is what keeps web pages out, including through DNS rebinding.
+            app = origin_guard_middleware(app, self.allowed_origins)
             logger.warning(
                 "Server is binding to %s:%d without --api-key: the endpoint is reachable "
                 "on the network and has no authentication. Set --api-key "
@@ -654,6 +674,16 @@ def parse_args() -> argparse.Namespace:
         "(env: FALCON_MCP_REQUIRE_API_KEY)",
     )
 
+    parser.add_argument(
+        "--allowed-origins",
+        type=parse_tools_list,
+        default=parse_tools_list(os.environ.get("FALCON_MCP_ALLOWED_ORIGINS", "")),
+        metavar="ORIGIN1,ORIGIN2,...",
+        help="Comma-separated web origins (e.g. https://app.example.com) that may call an HTTP "
+        "transport bound beyond loopback without --api-key. Loopback origins are always "
+        "allowed (env: FALCON_MCP_ALLOWED_ORIGINS)",
+    )
+
     # Flight Control (MSSP) support
     parser.add_argument(
         "--member-cid",
@@ -737,6 +767,7 @@ def main() -> None:
             read_only=args.read_only,
             allowed_tools=set(args.tools),
             excluded_tools=set(args.exclude_tools),
+            allowed_origins=set(args.allowed_origins),
         )
         logger.info("Starting server with %s transport", args.transport)
         server.run(args.transport)

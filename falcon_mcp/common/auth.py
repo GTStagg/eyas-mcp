@@ -1,8 +1,9 @@
 """ASGI middleware for Falcon MCP Server HTTP transports."""
 
 import secrets
-from collections.abc import Awaitable, Callable, MutableMapping
+from collections.abc import Awaitable, Callable, Iterable, MutableMapping
 from typing import Any
+from urllib.parse import urlsplit
 
 from starlette.responses import JSONResponse
 
@@ -77,6 +78,85 @@ def normalize_content_type_middleware(app: ASGIApp) -> ASGIApp:
                     value = new_value
                 new_headers.append((name, value))
             scope["headers"] = new_headers
+        await app(scope, receive, send)
+
+    return middleware
+
+
+_LOOPBACK_ORIGIN_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
+_DEFAULT_PORTS = {"http": 80, "https": 443}
+
+
+def _parse_origin(origin: str) -> tuple[str, str, int | None]:
+    """Split an origin such as ``https://app.example.com:8443`` into scheme, host and port.
+
+    Raises:
+        ValueError: If it isn't a plain origin, for example ``null`` or a URL with a path.
+    """
+    parts = urlsplit(origin)
+    if (
+        not parts.scheme
+        or not parts.hostname
+        or parts.path
+        or parts.query
+        or parts.fragment
+        or "@" in parts.netloc
+    ):
+        raise ValueError(f"not an origin: {origin!r}")
+    return parts.scheme, parts.hostname, parts.port or _DEFAULT_PORTS.get(parts.scheme)
+
+
+def origin_guard_middleware(app: ASGIApp, allowed_origins: Iterable[str] = ()) -> ASGIApp:
+    """Reject requests that a web page on an unknown site sent.
+
+    Browsers put the page's origin on every POST, even after DNS rebinding makes the
+    server look same-origin to that page, and a page can't change it. Clients that
+    aren't browsers normally send no Origin, so they aren't affected, and Host isn't
+    checked because a gateway or a container network can change it.
+
+    Args:
+        app: The ASGI application to wrap
+        allowed_origins: Origins to accept as well as loopback ones
+
+    Returns:
+        ASGI app that answers 403 when an Origin header isn't a known one
+
+    Raises:
+        ValueError: If an allowed origin isn't of the form scheme://host[:port].
+    """
+    allowed = set()
+    for origin in allowed_origins:
+        try:
+            allowed.add(_parse_origin(origin))
+        except ValueError as e:
+            raise ValueError(
+                f"Invalid allowed origin {origin!r}: use scheme://host[:port], "
+                "for example https://app.example.com"
+            ) from e
+    origin_logger = get_logger("falcon_mcp.origin")
+
+    def is_known(value: bytes) -> bool:
+        try:
+            origin = _parse_origin(value.decode("ascii"))
+        except ValueError:
+            return False
+        scheme, host, _ = origin
+        return origin in allowed or (
+            scheme in _DEFAULT_PORTS and host in _LOOPBACK_ORIGIN_HOSTS
+        )
+
+    async def middleware(scope: Scope, receive: ASGIReceive, send: ASGISend) -> None:
+        if scope["type"] == "http":
+            for name, value in scope.get("headers", []):
+                if name.lower() == b"origin" and not is_known(value):
+                    origin_logger.warning(
+                        "Rejected a request from web origin %r. If that site should reach this "
+                        "server, set --api-key or add it to --allowed-origins.",
+                        value,
+                    )
+                    response = JSONResponse({"error": "Origin not allowed"}, status_code=403)
+                    await response(scope, receive, send)
+                    return
         await app(scope, receive, send)
 
     return middleware

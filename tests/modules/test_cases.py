@@ -1321,6 +1321,22 @@ class TestCasesModule(TestModules):
             "case_id:['case-a']+(name:'x',name:*'*.png')",
         )
 
+    def test_aggregate_file_details_rejects_a_filter_that_could_end_the_group(self):
+        """Test that unmatched parentheses can't reach files of other cases."""
+        result = self.module.aggregate_case_file_details(
+            field="name",
+            agg_type="terms",
+            case_ids=["case-a"],
+            filter="name:'x'),name:*'*'+(name:'y'",
+            size=None,
+            from_=None,
+            date_ranges=None,
+            name=None,
+        )
+
+        self.mock_client.command.assert_not_called()
+        self.assertIn("Invalid FQL filter", result[0]["error"])
+
     def test_aggregate_file_details_filter_only(self):
         """Test that a filter with no case_ids is passed through unwrapped."""
         self._agg_ok()

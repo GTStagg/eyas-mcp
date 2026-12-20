@@ -41,6 +41,9 @@ Run with API key authentication:
 eyas-mcp --transport streamable-http --api-key your-secret-key
 ```
 
+A key that is set but empty stops the server from starting. Without a key, a server bound beyond
+loopback accepts browser requests only from loopback origins and those in `--allowed-origins`.
+
 > [!CAUTION]
 > HTTP transports have no authentication by default. Binding to a non-loopback address such as
 > `--host 0.0.0.0` exposes an unauthenticated server that anyone who can reach the port can drive with

@@ -8,6 +8,10 @@
 
 ### Bug Fixes
 
+* **http:** an API key that is set but empty (`--api-key ""` or `FALCON_MCP_API_KEY=`) now stops the `sse` and `streamable-http` transports from starting. Before, it was treated as no key and the server started without authentication. stdio isn't affected
+* **http:** a server bound beyond loopback without an API key rejects requests from unknown web origins with HTTP 403, so a web page can't drive it, including through DNS rebinding. Loopback origins and clients that send no `Origin` header are accepted as before. `--allowed-origins` (or `FALCON_MCP_ALLOWED_ORIGINS`) lists other origins to accept. Servers with a key are unchanged
+* **discover:** `falcon_search_assets` keeps an OR in `filter` inside the requested `entity_type`. Before, `entity_type='unmanaged'` with a filter such as `hostname:'a',hostname:'b'` could return assets of other types
+* **discover, cases:** tools that combine their own scope with `filter` reject a filter with an unclosed quote or unmatched parentheses, which could have reached records outside the scope
 * **http:** the API key check compares the `x-api-key` header's raw bytes with the UTF-8 encoded key, so a key with non-ASCII characters is accepted when a client sends it as UTF-8. Before, Starlette's latin-1 decoding made the correct key fail and the same characters sent as latin-1 pass. A key that can't be encoded now fails when the server starts
 * **http:** a `Content-Type` header that isn't valid UTF-8 is passed through instead of returning HTTP 500
 * **http:** requests up to 48 MiB are accepted over Streamable HTTP and SSE. The SDK's 4 MiB limit rejected `falcon_upload_sandbox_sample` and Message Center attachments above about 3 MB with HTTP 413, because tool calls carry files base64-encoded

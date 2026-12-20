@@ -594,10 +594,10 @@ class TestSearchAssets(unittest.TestCase):
         result = self._call(entity_type="unsupported", filter="platform_name:'Windows'", after="tok1")
         call = self.client.command.call_args
         self.assertEqual(call[0][0], "combined_hosts")
-        self.assertEqual(call[1]["parameters"]["filter"], "entity_type:'unsupported'+platform_name:'Windows'")
+        self.assertEqual(call[1]["parameters"]["filter"], "entity_type:'unsupported'+(platform_name:'Windows')")
         self.assertEqual(call[1]["parameters"]["after"], "tok1")
         self.assertEqual(result["pagination"], {"total": 7, "next": "tok2"})
-        self.assertEqual(result["filter_used"], "entity_type:'unsupported'+platform_name:'Windows'")
+        self.assertEqual(result["filter_used"], "entity_type:'unsupported'+(platform_name:'Windows')")
 
     def test_filter_without_entity_type_is_not_pinned(self):
         self.client.command.return_value = _ok([], total=0)
@@ -637,6 +637,47 @@ class TestSearchAssets(unittest.TestCase):
         self.client.command.side_effect = command
         result = self._call(include_type_totals=True)
         self.assertIn("error", result[0])
+
+
+class TestScopedFilters(unittest.TestCase):
+    """The asset tools keep the caller's filter inside the entity_type they apply."""
+
+    def setUp(self):
+        self.client = MagicMock(spec=FalconClient)
+        self.module = DiscoverModule(self.client)
+        self.client.command.return_value = {
+            "status_code": 200,
+            "body": {"meta": {"pagination": {"total": 0}}, "resources": []},
+        }
+
+    def _calls(self):
+        def search_assets(filter):
+            return self.module.search_assets(
+                filter=filter, entity_type="unmanaged", limit=10, sort=None, offset=None,
+                after=None, include_type_totals=False,
+            )
+
+        return (
+            ("unmanaged", search_assets),
+            ("unmanaged", lambda filter: self.module.search_unmanaged_assets(filter=filter)),
+            ("managed", lambda filter: self.module.search_managed_assets(filter=filter)),
+        )
+
+    def test_or_filter_stays_inside_the_scope(self):
+        for kind, search in self._calls():
+            self.client.command.reset_mock()
+            search("hostname:'a',hostname:'b'")
+            self.assertEqual(
+                self.client.command.call_args.kwargs["parameters"]["filter"],
+                f"entity_type:'{kind}'+(hostname:'a',hostname:'b')",
+            )
+
+    def test_filter_that_could_end_the_group_is_rejected_before_the_api_call(self):
+        for _, search in self._calls():
+            self.client.command.reset_mock()
+            result = search("hostname:'a'),hostname:*'*'+(hostname:'b'")
+            self.client.command.assert_not_called()
+            self.assertIn("Invalid FQL filter", result[0]["error"])
 
 
 if __name__ == "__main__":

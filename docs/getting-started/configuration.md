@@ -28,6 +28,7 @@ Configure your CrowdStrike API credentials and server settings using environment
 | `FALCON_MCP_STATELESS_HTTP` | `false` | Stateless mode for scalable deployments (required for AWS AgentCore) |
 | `FALCON_MCP_API_KEY` | — | API key for HTTP transport authentication |
 | `FALCON_MCP_REQUIRE_API_KEY` | `false` | Refuse to start an HTTP transport without an API key |
+| `FALCON_MCP_ALLOWED_ORIGINS` | loopback | Comma-separated web origins that may call an HTTP transport bound beyond loopback without an API key |
 | `FALCON_MCP_DYNAMIC` | `false` | [Dynamic mode](../usage/dynamic-mode.md): expose three tools instead of all module tools |
 | `FALCON_MCP_READ_ONLY` | `false` | Register only read-only tools ([tool restrictions](../usage/cli.md#restricting-the-tool-surface)) |
 | `FALCON_MCP_TOOLS` | — | Comma-separated allow-list of tool names, added to the enabled modules |
@@ -104,7 +105,14 @@ eyas-mcp --transport streamable-http --host 0.0.0.0 --api-key your-secret-key
 The key is a self-generated value (any secure string you create) that callers must send in the
 `x-api-key` header; requests without a matching key are rejected with `401 Unauthorized`. It is
 separate from your CrowdStrike API credentials. You can also supply it via the `FALCON_MCP_API_KEY`
-environment variable.
+environment variable. If the key is set but empty, the HTTP transports refuse to start, so a variable
+or secret that didn't resolve can't leave the server open.
+
+Beyond loopback without a key, the server also rejects requests from web pages it doesn't know: an
+`Origin` header that isn't a loopback origin gets `403`. Clients that aren't browsers normally send no
+`Origin` and aren't affected. To let a web app in, list its origin in `--allowed-origins` (or
+`FALCON_MCP_ALLOWED_ORIGINS`), such as `https://app.example.com`. This check doesn't replace
+authentication, because anything other than a browser can leave the header out or make one up.
 
 Clients pass the key in an `x-api-key` header. In an MCP client config:
 

@@ -13,7 +13,8 @@ from mcp.server import MCPServer
 from mcp.server.mcpserver.resources import TextResource
 from pydantic import Field
 
-from falcon_mcp.common.errors import handle_api_response
+from falcon_mcp.common.errors import _format_error_response, handle_api_response
+from falcon_mcp.common.fql import scope_fql_filter
 from falcon_mcp.common.utils import prepare_api_parameters
 from falcon_mcp.modules.base import BaseModule
 from falcon_mcp.resources.discover import (
@@ -404,10 +405,13 @@ class DiscoverModule(BaseModule):
                 }
             ]
 
-        parts = [f"entity_type:'{entity_type}'"] if entity_type else []
-        if filter:
-            parts.append(filter)
-        combined_filter = "+".join(parts)
+        if entity_type:
+            try:
+                combined_filter = scope_fql_filter(f"entity_type:'{entity_type}'", filter)
+            except ValueError as e:
+                return [_format_error_response(str(e), operation="combined_hosts")]
+        else:
+            combined_filter = filter or ""
 
         if combined_filter:
             assets, pagination = self._base_search_with_meta(
@@ -524,14 +528,10 @@ class DiscoverModule(BaseModule):
         Responses include `pagination.total` (the total number of records matching the filter, or null when the API does not report a count) — use it to answer "how many" questions.
         """
         # Always enforce entity_type:'unmanaged' filter
-        base_filter = "entity_type:'unmanaged'"
-
-        # Combine with user filter if provided
-        if filter:
-            # Parenthesized so an OR in the caller's filter cannot escape the scope
-            combined_filter = f"{base_filter}+({filter})"
-        else:
-            combined_filter = base_filter
+        try:
+            combined_filter = scope_fql_filter("entity_type:'unmanaged'", filter)
+        except ValueError as e:
+            return [_format_error_response(str(e), operation="combined_hosts")]
 
         assets, pagination = self._base_search_with_meta(
             operation="combined_hosts",
@@ -599,14 +599,10 @@ class DiscoverModule(BaseModule):
         Responses include `pagination.total` (the total number of records matching the filter, or null when the API does not report a count) — use it to answer "how many" questions.
         """
         # Always enforce entity_type:'managed' filter
-        base_filter = "entity_type:'managed'"
-
-        # Combine with user filter if provided
-        if filter:
-            # Parenthesized so an OR in the caller's filter cannot escape the scope
-            combined_filter = f"{base_filter}+({filter})"
-        else:
-            combined_filter = base_filter
+        try:
+            combined_filter = scope_fql_filter("entity_type:'managed'", filter)
+        except ValueError as e:
+            return [_format_error_response(str(e), operation="combined_hosts")]
 
         assets, pagination = self._base_search_with_meta(
             operation="combined_hosts",
