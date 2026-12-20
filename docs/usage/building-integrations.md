@@ -88,7 +88,7 @@ Tools that take an FQL filter publish a matching guide as an MCP resource, at a 
 
 ## Connect from your own code
 
-Any MCP SDK works. A minimal Python client using the official [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk), with read-only tools only:
+Any MCP SDK works. A minimal Python client using the official [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk), version 2 or later, with read-only tools only. On version 1, the field is `readOnlyHint` instead of `read_only_hint`:
 
 ```python
 import asyncio
@@ -115,7 +115,7 @@ async def main() -> None:
             tools = await session.list_tools()
             needs_approval = [
                 t.name for t in tools.tools
-                if not (t.annotations and t.annotations.readOnlyHint)
+                if not (t.annotations and t.annotations.read_only_hint)
             ]
             print(f"{len(tools.tools)} tools, {len(needs_approval)} need approval")
 
