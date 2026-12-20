@@ -389,6 +389,20 @@ CASES: list[ReorderCase] = [
         site=("falcon_mcp/modules/cloud/cloud_iom.py", "search_iom_findings"),
     ),
     ReorderCase(
+        tool="falcon_search_compliance_frameworks",
+        module_cls=CloudModule,
+        method="search_compliance_frameworks",
+        id_field="uuid",
+        site=("falcon_mcp/modules/cloud/cloud_compliance.py", "search_compliance_frameworks"),
+    ),
+    ReorderCase(
+        tool="falcon_search_compliance_controls",
+        module_cls=CloudModule,
+        method="search_compliance_controls",
+        id_field="uuid",
+        site=("falcon_mcp/modules/cloud/cloud_compliance.py", "search_compliance_controls"),
+    ),
+    ReorderCase(
         tool="falcon_search_cloud_insights",
         module_cls=CloudModule,
         method="search_cloud_insights",

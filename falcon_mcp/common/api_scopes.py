@@ -179,6 +179,12 @@ API_SCOPE_REQUIREMENTS = {
     # PFM insight rules (native CloudPolicies ops — used for insight definitions)
     "QueryRule": ["Cloud Security Policies:read"],
     "GetRule": ["Cloud Security Policies:read"],
+    # Cloud compliance operations
+    "QueryComplianceFrameworks": ["Cloud Security Policies:read"],
+    "GetComplianceFrameworks": ["Cloud Security Policies:read"],
+    "QueryComplianceControls": ["Cloud Security Policies:read"],
+    "GetComplianceControls": ["Cloud Security Policies:read"],
+    "cloud_compliance_framework_posture_summaries": ["Cloud Security API Assets:read"],
     # Identity Protection operations
     "api_preempt_proxy_post_graphql": [
         "Identity Protection Entities:read",

@@ -57,6 +57,7 @@ The import point could find hosts and run read-only Real Time Response (RTR) com
 - **Falcon Complete:** read, open and reply to Message Center cases, and count escalations, remediations and other dashboard data.
 - **AI agent security:** Guardian lookups and fleet-wide tool and skill usage rankings, and AI agents built in SaaS platforms connected to Shield.
 - **Spotlight:** each host's installed and pending patches.
+- **Cloud compliance:** which frameworks Falcon assesses against, what their controls require, and how the cloud environment scores on each.
 - **Container images:** search the assessed image inventory, including every image that contains a given CVE.
 - **Seraphic Enterprise Browser:** find browser agents and turn them on or off, close windows, refresh tabs or remove browsing data on one, read policy rules and turn them on or off, check an extension's risk analysis, and manage the destination groups and sensitive data profiles rules use.
 

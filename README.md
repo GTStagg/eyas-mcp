@@ -44,7 +44,7 @@ See [What eyas-mcp Adds](docs/capabilities.md) for the full overview.
 | [AgentWorks](docs/modules/agentworks.md) | Call, list, and observe Charlotte AI agents and their execution traces |
 | [Audit Log](docs/modules/audit-log.md) | Search the Falcon audit log: console logins, API client and secret changes, policy, workflow, case and detection changes, and API requests |
 | [Case Management](docs/modules/cases.md) | Case lifecycle management, evidence attachment, tagging, and templates, plus listing case files and collecting files from hosts into a case over RTR |
-| [Cloud Security](docs/modules/cloud.md) | Kubernetes containers, container images and their vulnerabilities, CSPM asset inventory, IOM findings, suppression rules, cloud risks, cloud insights, and cloud groups |
+| [Cloud Security](docs/modules/cloud.md) | Kubernetes containers, container images and their vulnerabilities, CSPM asset inventory, IOM findings, suppression rules, cloud risks, cloud insights, cloud groups, and compliance frameworks and scores |
 | [Correlation Rules](docs/modules/correlationrules.md) | Search, create, update, and manage NG-SIEM correlation rules |
 | [Custom IOA](docs/modules/custom-ioa.md) | Create and manage Custom IOA behavioral detection rules and rule groups |
 | [Data Security](docs/modules/data-security.md) | Search, create, and update Data Security classifications, policies, content patterns, applications, web locations, sensitivity labels, and file types |

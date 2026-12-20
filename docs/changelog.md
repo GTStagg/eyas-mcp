@@ -8,6 +8,7 @@
 ### Features
 
 * **cloud:** new read-only `falcon_search_container_images` lists assessed container images by registry, repository, tag, digest, severity or CVE, with vulnerability, detection, package and container counts (`Falcon Container Image:read`)
+* **cloud:** new read-only compliance tools. `falcon_search_compliance_frameworks` and `falcon_search_compliance_controls` list the frameworks Falcon assesses against, such as CIS, NIST and PCI DSS, and what they require (`Cloud Security Policies:read`). `falcon_get_compliance_posture` scores up to 20 frameworks by section and, on request, by requirement, optionally for one account, region or resource type (`Cloud Security API Assets:read`)
 
 ### Dependencies
 

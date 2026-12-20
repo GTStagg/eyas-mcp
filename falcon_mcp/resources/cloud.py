@@ -726,6 +726,293 @@ repository:'my-team/my-app'+tag:'v1.0.0'
 )
 
 # List of tuples containing filter options data: (name, type, description)
+COMPLIANCE_FRAMEWORKS_FQL_FILTERS = [
+    ("Name", "Type", "Description"),
+    (
+        "compliance_framework_name",
+        "String",
+        """
+        The framework name, usually with its version.
+
+        Ex: compliance_framework_name:'CIS 5.0.0 AWS Foundations'
+        Ex: compliance_framework_name:*'*aws*'
+        """,
+    ),
+    (
+        "compliance_framework_version",
+        "String",
+        """
+        The framework version. Empty for some frameworks, so prefer the name.
+
+        Ex: compliance_framework_version:'v4.0'
+        """,
+    ),
+    (
+        "compliance_framework_authority",
+        "String",
+        """
+        The body that publishes the framework, or Custom for one you created.
+        Examples: CIS, NIST, PCI, ISO, SOC2, HIPAA, FedRAMP, Custom
+
+        Ex: compliance_framework_authority:'CIS'
+        Ex: compliance_framework_authority:['CIS', 'NIST']
+        """,
+    ),
+]
+
+COMPLIANCE_FRAMEWORKS_FQL_DOCUMENTATION = (
+    FQL_DOCUMENTATION
+    + """
+=== falcon_search_compliance_frameworks FQL filter options ===
+
+Field names need the full compliance_framework_ prefix. Exact values are case-sensitive;
+wildcards (:*'*text*') aren't, and need an asterisk at both ends.
+
+"""
+    + generate_md_table(COMPLIANCE_FRAMEWORKS_FQL_FILTERS)
+    + """
+
+=== falcon_search_compliance_frameworks FQL filter examples ===
+
+# Find every AWS framework
+compliance_framework_name:*'*aws*'
+
+# Find CIS benchmarks for Azure
+compliance_framework_authority:'CIS'+compliance_framework_name:*'*azure*'
+
+# Find your own frameworks
+compliance_framework_authority:'Custom'
+"""
+)
+
+# List of tuples containing filter options data: (name, type, description)
+COMPLIANCE_CONTROLS_FQL_FILTERS = [
+    ("Name", "Type", "Description"),
+    (
+        "compliance_control_name",
+        "String",
+        """
+        The control name.
+
+        Ex: compliance_control_name:*'*encrypt*'
+        """,
+    ),
+    (
+        "compliance_control_authority",
+        "String",
+        """
+        The body that publishes the control's framework, or Custom.
+
+        Ex: compliance_control_authority:'NIST'
+        """,
+    ),
+    (
+        "compliance_control_benchmark_name",
+        "String",
+        """
+        The framework the control belongs to. Same value as the name returned by
+        falcon_search_compliance_frameworks.
+
+        Ex: compliance_control_benchmark_name:'PCI DSS v4.0'
+        """,
+    ),
+    (
+        "compliance_control_benchmark_version",
+        "String",
+        """
+        The framework version.
+
+        Ex: compliance_control_benchmark_version:'v4.0'
+        """,
+    ),
+    (
+        "compliance_control_section",
+        "String",
+        """
+        The framework section the control is in.
+
+        Ex: compliance_control_section:*'*Logging*'
+        """,
+    ),
+    (
+        "compliance_control_requirement",
+        "String",
+        """
+        The requirement number within the framework.
+
+        Ex: compliance_control_requirement:'1.1'
+        """,
+    ),
+    (
+        "compliance_control_type",
+        "String",
+        """
+        Accepted by the API, but the values in the response's origin field (Default,
+        Custom) match nothing here. Use compliance_control_authority instead.
+        """,
+    ),
+]
+
+COMPLIANCE_CONTROLS_FQL_DOCUMENTATION = (
+    FQL_DOCUMENTATION
+    + """
+=== falcon_search_compliance_controls FQL filter options ===
+
+Field names need the full compliance_control_ prefix. Exact values are case-sensitive;
+wildcards (:*'*text*') aren't, and need an asterisk at both ends.
+
+"""
+    + generate_md_table(COMPLIANCE_CONTROLS_FQL_FILTERS)
+    + """
+
+=== falcon_search_compliance_controls FQL filter examples ===
+
+# Find every control in one framework
+compliance_control_benchmark_name:'CIS 5.0.0 AWS Foundations'
+
+# Find one requirement of a framework
+compliance_control_benchmark_name:'CIS 5.0.0 AWS Foundations'+compliance_control_requirement:'1.1'
+
+# Find NIST controls about encryption
+compliance_control_authority:'NIST'+compliance_control_name:*'*encrypt*'
+"""
+)
+
+# List of tuples containing filter options data: (name, type, description)
+COMPLIANCE_POSTURE_FQL_FILTERS = [
+    ("Name", "Type", "Description"),
+    (
+        "account_id",
+        "String",
+        """
+        The cloud account ID.
+
+        Ex: account_id:'123456789012'
+        """,
+    ),
+    (
+        "account_name",
+        "String",
+        """
+        The cloud account name.
+
+        Ex: account_name:'production-account'
+        """,
+    ),
+    (
+        "cloud_provider",
+        "String",
+        """
+        The cloud provider. Lower case only.
+        Values: aws, azure, gcp
+
+        Ex: cloud_provider:'aws'
+        Ex: cloud_provider:['aws', 'azure']
+        """,
+    ),
+    (
+        "region",
+        "String",
+        """
+        The cloud region.
+
+        Ex: region:'us-east-1'
+        """,
+    ),
+    (
+        "resource_type",
+        "String",
+        """
+        The cloud resource type. Wildcards are case-sensitive here.
+
+        Ex: resource_type:'AWS::S3::Bucket'
+        Ex: resource_type:*'*S3*'
+        """,
+    ),
+    (
+        "resource_type_name",
+        "String",
+        """
+        The display name of the resource type.
+        """,
+    ),
+    (
+        "resource_gcrn",
+        "String",
+        """
+        The resource's global cloud resource name.
+        """,
+    ),
+    (
+        "environment",
+        "String",
+        """
+        The environment tag of the cloud group.
+
+        Ex: environment:'production'
+        """,
+    ),
+    (
+        "business_impact",
+        "String",
+        """
+        The business impact tag of the cloud group.
+        """,
+    ),
+    (
+        "groups",
+        "String",
+        """
+        The cloud group. List groups with falcon_search_cloud_groups.
+        """,
+    ),
+    (
+        "tag_key",
+        "String",
+        """
+        A resource tag key. Combine with tag_value.
+
+        Ex: tag_key:'Team'+tag_value:'payments'
+        """,
+    ),
+    (
+        "tag_value",
+        "String",
+        """
+        A resource tag value.
+        """,
+    ),
+]
+
+COMPLIANCE_POSTURE_FQL_DOCUMENTATION = (
+    FQL_DOCUMENTATION
+    + """
+=== falcon_get_compliance_posture FQL filter options ===
+
+The filter chooses which cloud resources are scored, not which frameworks are returned.
+An unknown field is rejected, but a value that matches no resource returns null scores
+rather than an error, so check the spelling and case when every score is null.
+Don't use cloud_label or cloud_label_id: the API accepts them but ignores them, so the
+scores come back unfiltered.
+
+"""
+    + generate_md_table(COMPLIANCE_POSTURE_FQL_FILTERS)
+    + """
+
+=== falcon_get_compliance_posture FQL filter examples ===
+
+# Score only AWS resources
+cloud_provider:'aws'
+
+# Score one account in one region
+account_id:'123456789012'+region:'us-east-1'
+
+# Score only S3 buckets
+resource_type:'AWS::S3::Bucket'
+"""
+)
+
+# List of tuples containing filter options data: (name, type, description)
 SEARCH_CSPM_ASSETS_FQL_FILTERS = [
     ("Name", "Type", "Description"),
     (

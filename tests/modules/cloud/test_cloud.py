@@ -3,7 +3,7 @@ Tests for the Cloud module — registration only.
 
 Per-tool tests live in their respective mixin test files:
   test_cloud_risks.py, test_cloud_iom.py, test_cloud_containers.py,
-  test_cloud_assets.py, test_cloud_insights.py
+  test_cloud_assets.py, test_cloud_insights.py, test_cloud_compliance.py
 """
 
 import unittest
@@ -35,6 +35,9 @@ class TestCloudModule(TestModules):
             "falcon_search_cloud_risks",
             "falcon_search_cloud_groups",
             "falcon_get_cloud_groups",
+            "falcon_search_compliance_frameworks",
+            "falcon_search_compliance_controls",
+            "falcon_get_compliance_posture",
         ]
         self.assert_tools_registered(expected_tools)
 
@@ -47,6 +50,9 @@ class TestCloudModule(TestModules):
             "falcon_search_cspm_assets_fql_guide",
             "falcon_search_iom_findings_fql_guide",
             "falcon_search_cloud_risks_fql_guide",
+            "falcon_search_compliance_frameworks_fql_guide",
+            "falcon_search_compliance_controls_fql_guide",
+            "falcon_get_compliance_posture_fql_guide",
         ]
         self.assert_resources_registered(expected_resources)
 

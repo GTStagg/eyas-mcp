@@ -407,7 +407,7 @@ class TestGenerateModulePage(unittest.TestCase):
 
     def test_tool_count(self):
         count = self.page.count("### `falcon_")
-        self.assertEqual(count, 15)
+        self.assertEqual(count, 18)
 
     def test_tool_order_follows_mixin_registration_order(self):
         # Tools appear in runtime registration order (super() unwind = reverse MRO).
