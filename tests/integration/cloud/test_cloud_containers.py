@@ -191,3 +191,35 @@ class TestCloudContainersIntegration(BaseIntegrationTest):
             "in the guide and the hint — or the live inventory shifted between the two "
             f"calls. Title={title_total}, lower={lower_total}"
         )
+
+    def test_search_container_images_returns_details(self):
+        """Validates the GetCombinedImages operation name is correct."""
+        result = self.call_method(self.module.search_container_images, limit=5)
+        self.assert_no_error(result, context="search_container_images")
+        self.skip_unless_tenant_has(result, "container images", "search_container_images")
+
+        self.assert_search_returns_details(
+            result,
+            expected_fields=["registry", "repository", "image_digest", "vulnerabilities"],
+            context="search_container_images",
+        )
+
+    def test_search_container_images_with_filter(self):
+        """`detection_severity` selects images that have a detection of that severity."""
+        self.assert_filter_matches(
+            self.module.search_container_images,
+            "detection_severity:'High'",
+            predicate=lambda image: image.get("highest_detection_severity") in ("High", "Critical"),
+            predicate_desc="image.highest_detection_severity is High or above",
+            note="An image with a High detection can't have a lower highest severity.",
+            limit=5,
+        )
+
+    def test_search_container_images_sorts_by_vulnerability_count(self):
+        result = self.call_method(
+            self.module.search_container_images, sort="vulnerabilities.desc", limit=50
+        )
+        self.assert_no_error(result, context="search_container_images vulnerabilities.desc")
+        images = self.skip_unless_tenant_has(result, "container images", "search_container_images")
+        counts = [image["vulnerabilities"] for image in images]
+        assert counts == sorted(counts, reverse=True)

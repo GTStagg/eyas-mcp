@@ -227,6 +227,11 @@ TOOL_EXAMPLES: dict[str, list[str]] = {
     "falcon_search_images_vulnerabilities": [
         "Find image vulnerabilities with CVSS score above 7",
     ],
+    "falcon_search_container_images": [
+        "Which container images contain CVE-2021-44228?",
+        "Show me the most vulnerable container images",
+        "List images from our registry with high-severity detections",
+    ],
     "falcon_search_cspm_assets": [
         "Find all AWS EC2 instances in my cloud inventory",
     ],

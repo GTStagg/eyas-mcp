@@ -5,6 +5,10 @@
 
 ## Unreleased
 
+### Features
+
+* **cloud:** new read-only `falcon_search_container_images` lists assessed container images by registry, repository, tag, digest, severity or CVE, with vulnerability, detection, package and container counts (`Falcon Container Image:read`)
+
 ### Dependencies
 
 * **mcp:** moves to the MCP Python SDK 2.x (`mcp>=2.3.0,<3`). Clients see the same tools, resources, annotations and results, and 2025-era clients keep connecting over stdio and Streamable HTTP. Unknown JSON-RPC methods now return -32601 (method not found), an unknown resource returns -32602 instead of 0, and the empty `experimental` capability is no longer sent. The SDK now pulls in `httpx2`, `mcp-types`, `opentelemetry-api` and `truststore` and no longer needs `httpx`, `httpx-sse` or `pydantic-settings`

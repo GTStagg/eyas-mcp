@@ -174,6 +174,15 @@ FILTER_HINTS: dict[str, str] = {
         "case-insensitively here, unlike the IOM and cloud-risk severities), "
         "cvss_score, registry, repository, tag, container_running_status (true|false)."
     ),
+    # === Cloud: Container Images ===
+    "falcon_search_container_images": (
+        "Common fields: cve_id, vulnerability_severity (Unknown|Low|Medium|High|Critical — "
+        "images with at least one such vulnerability; no lists, join with a comma for OR), "
+        "detection_severity (Low|Medium|High|Critical, Title case only), registry, repository, "
+        "tag, image_digest (bare hex, no sha256:), container_running_status (true|false), "
+        "first_seen (full UTC timestamp only; a date alone or now-30d returns HTTP 500). "
+        "Substring match: registry:*'*docker.io*'."
+    ),
     # === Cloud: CSPM Assets ===
     "falcon_search_cspm_assets": (
         "Common fields: cloud_provider (aws|azure|gcp), account_name, "

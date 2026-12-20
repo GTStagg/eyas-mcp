@@ -2,8 +2,8 @@
 Cloud module for Falcon MCP Server
 
 This module provides tools for accessing and analyzing CrowdStrike Falcon cloud resources like
-Kubernetes & Containers Inventory, Images Vulnerabilities, Cloud Assets, IOM Findings,
-CSPM Suppression Rules, Cloud Risks, Cloud Groups, and Cloud Insights.
+Kubernetes & Containers Inventory, Container Images, Images Vulnerabilities, Cloud Assets,
+IOM Findings, CSPM Suppression Rules, Cloud Risks, Cloud Groups, and Cloud Insights.
 """
 
 from falcon_mcp.modules.cloud.cloud_assets import _CloudAssetsMixin

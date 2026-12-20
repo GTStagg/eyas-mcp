@@ -540,6 +540,192 @@ registry:*'*docker*'
 )
 
 # List of tuples containing filter options data: (name, type, description)
+CONTAINER_IMAGES_FQL_FILTERS = [
+    ("Name", "Type", "Description"),
+    (
+        "ai_related",
+        "Boolean",
+        """
+        Whether the image contains AI software.
+
+        Ex: ai_related:true
+        """,
+    ),
+    (
+        "architecture",
+        "String",
+        """
+        The CPU architecture the image was built for.
+
+        Ex: architecture:'arm64'
+        """,
+    ),
+    (
+        "container_id",
+        "String",
+        """
+        The ID of a Kubernetes container that runs the image.
+
+        Ex: container_id:'515f976c43eaa3edf51590e7217ac8191a7e50c59'
+        """,
+    ),
+    (
+        "container_running_status",
+        "Boolean",
+        """
+        Whether a container using the image is running. Accepts only true or false.
+
+        Ex: container_running_status:true
+        """,
+    ),
+    (
+        "cve_id",
+        "String",
+        """
+        A CVE found in the image. Matches every image that contains it.
+
+        Ex: cve_id:'CVE-2021-44228'
+        """,
+    ),
+    (
+        "detection_name",
+        "String",
+        """
+        The name of a detection on the image.
+
+        Ex: detection_name:*'*Malware*'
+        """,
+    ),
+    (
+        "detection_severity",
+        "String",
+        """
+        The severity of a detection on the image.
+        Title case only: lower case matches nothing.
+        Values: Low, Medium, High, Critical
+
+        Ex: detection_severity:'High'
+        """,
+    ),
+    (
+        "first_seen",
+        "Timestamp",
+        """
+        When the image was first assessed. Needs a full UTC timestamp:
+        a date alone ('2025-01-01') or a relative time ('now-30d') fails with HTTP 500.
+
+        Ex: first_seen:>'2025-01-01T00:00:00Z'
+        """,
+    ),
+    (
+        "image_digest",
+        "String",
+        """
+        The image digest as bare hex, without the sha256: prefix.
+
+        Ex: image_digest:'a08d3ee8ee68ebd8a78525a710c6479270692259e0000000000000000000abcd'
+        """,
+    ),
+    (
+        "image_id",
+        "String",
+        """
+        The image ID as bare hex.
+
+        Ex: image_id:'a90f484d134848af858cd409801e213e00000000000000000000000000000000'
+        """,
+    ),
+    (
+        "index_digest",
+        "String",
+        """
+        The digest of the multi-architecture index the image belongs to.
+
+        Ex: index_digest:'b17c2ff1aa68ebd8a78525a710c6479270692259e0000000000000000000abcd'
+        """,
+    ),
+    (
+        "multi_arch",
+        "Boolean",
+        """
+        Whether the image belongs to a multi-architecture index.
+
+        Ex: multi_arch:true
+        """,
+    ),
+    (
+        "registry",
+        "String",
+        """
+        The registry the image came from. Stored with https:// for some images and
+        without it for others, so use a wildcard. Case-sensitive.
+
+        Ex: registry:*'*docker.io*'
+        """,
+    ),
+    (
+        "repository",
+        "String",
+        """
+        The image repository. Case-sensitive.
+
+        Ex: repository:'my-team/my-app'
+        Ex: repository:*'*my-app*'
+        """,
+    ),
+    (
+        "tag",
+        "String",
+        """
+        The image tag.
+
+        Ex: tag:'v1.0.0'
+        """,
+    ),
+    (
+        "vulnerability_severity",
+        "String",
+        """
+        Images with at least one vulnerability of this severity, not only images
+        where it is the highest. One value per condition: a list is rejected, so
+        join conditions with a comma for OR. Any case.
+        Values: Unknown, Low, Medium, High, Critical
+
+        Ex: vulnerability_severity:'Critical'
+        Ex: (vulnerability_severity:'Critical',vulnerability_severity:'High')
+        """,
+    ),
+]
+
+CONTAINER_IMAGES_FQL_DOCUMENTATION = (
+    FQL_DOCUMENTATION
+    + """
+=== falcon_search_container_images FQL filter options ===
+
+Any other field is rejected with an error that lists the supported ones. The response
+fields base_os, containers, vulnerabilities and last_seen can't be used as filters.
+
+"""
+    + generate_md_table(CONTAINER_IMAGES_FQL_FILTERS)
+    + """
+
+=== falcon_search_container_images FQL filter examples ===
+
+# Find every image that contains a CVE
+cve_id:'CVE-2021-44228'
+
+# Find images from one registry with critical vulnerabilities
+registry:*'*quay.io*'+vulnerability_severity:'Critical'
+
+# Find images first assessed since a date, with high-severity detections
+first_seen:>'2025-01-01T00:00:00Z'+detection_severity:'High'
+
+# Find one tag of a repository
+repository:'my-team/my-app'+tag:'v1.0.0'
+"""
+)
+
+# List of tuples containing filter options data: (name, type, description)
 SEARCH_CSPM_ASSETS_FQL_FILTERS = [
     ("Name", "Type", "Description"),
     (

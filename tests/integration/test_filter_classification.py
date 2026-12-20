@@ -60,6 +60,7 @@ CASES = [
     ("vulnerabilities", SpotlightModule, "search_vulnerabilities", "cve.severity:'ZZZ_NOPE'", {}, ENDPOINT_FIELD_VALIDATING),
     ("cloud_risks", CloudModule, "search_cloud_risks", "severity:'ZZZ_NOPE'", {}, ENDPOINT_FIELD_VALIDATING),
     ("images_vulnerabilities", CloudModule, "search_images_vulnerabilities", "severity:'ZZZ_NOPE'", {}, ENDPOINT_FIELD_VALIDATING),
+    ("container_images", CloudModule, "search_container_images", "detection_severity:'ZZZ_NOPE'", {}, ENDPOINT_FIELD_VALIDATING),
     ("iom_findings", CloudModule, "search_iom_findings", "severity:'zzz_nope'", {}, ENDPOINT_FIELD_VALIDATING),
     # Two exclusion types, because this one endpoint answers an unknown field differently
     # depending on which sub-API `exclusion_type` routes to.

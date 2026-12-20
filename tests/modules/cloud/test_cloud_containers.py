@@ -103,5 +103,64 @@ class TestCloudContainersTools(TestModules):
         self.assertIn("error", result[0])
 
 
+class TestSearchContainerImages(TestModules):
+    """Test cases for falcon_search_container_images."""
+
+    def setUp(self):
+        self.setup_module(CloudModule)
+
+    def test_returns_images_with_pagination(self):
+        image = {"registry": "https://registry.example.com", "repository": "my-app", "tag": "v1", "vulnerabilities": 3}
+        self.mock_client.command.return_value = {
+            "status_code": 200,
+            "body": {"meta": {"pagination": {"offset": 20, "limit": 10, "total": 89}}, "resources": [image]},
+        }
+
+        result = self.module.search_container_images(
+            filter="cve_id:'CVE-2021-44228'", limit=10, offset=20, sort="vulnerabilities.desc"
+        )
+
+        self.mock_client.command.assert_called_once_with(
+            "GetCombinedImages",
+            parameters={
+                "filter": "cve_id:'CVE-2021-44228'",
+                "limit": 10,
+                "offset": 20,
+                "sort": "vulnerabilities.desc",
+            },
+        )
+        self.assertEqual(result["results"], [image])
+        self.assertEqual(result["pagination"]["total"], 89)
+        self.assertEqual(result["filter_used"], "cve_id:'CVE-2021-44228'")
+
+    def test_no_matches_is_an_empty_envelope(self):
+        self.mock_client.command.return_value = {
+            "status_code": 200,
+            "body": {"meta": {"pagination": {"offset": 0, "limit": 20, "total": 0}}, "resources": None},
+        }
+        result = self.module.search_container_images(filter="tag:'none'", limit=20, offset=0, sort=None)
+        self.assertEqual(result["results"], [])
+        self.assertEqual(result["pagination"]["total"], 0)
+
+    def test_api_error_is_returned(self):
+        self.mock_client.command.return_value = {
+            "status_code": 400,
+            "body": {"errors": [{"message": "found unknown filter values: nope"}]},
+        }
+        result = self.module.search_container_images(filter="nope:'x'", limit=20, offset=0, sort=None)
+        self.assertIsInstance(result, list)
+        self.assertIn("error", result[0])
+
+    def test_page_past_the_api_window_is_rejected_before_the_call(self):
+        result = self.module.search_container_images(filter=None, limit=100, offset=9901, sort=None)
+        self.assertIn("10000", result[0]["error"])
+        self.mock_client.command.assert_not_called()
+
+    def test_last_page_inside_the_window_is_sent(self):
+        self.mock_client.command.return_value = {"status_code": 200, "body": {"resources": []}}
+        self.module.search_container_images(filter=None, limit=100, offset=9900, sort=None)
+        self.mock_client.command.assert_called_once()
+
+
 if __name__ == "__main__":
     unittest.main()
