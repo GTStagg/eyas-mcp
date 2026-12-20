@@ -71,6 +71,14 @@ class TestCaseFiles(TestModules):
         self.assertIsNone(result["pagination"]["total"])
         self.assertEqual(result["pagination"]["next_offset"], 1)
 
+    def test_search_case_files_rejects_a_filter_that_could_end_the_group(self):
+        result = self.module.search_case_files(
+            case_id=CASE, filter="name:'x'),name:*'*'+(name:'y'", limit=1, offset=0
+        )
+
+        self.mock_client.command.assert_not_called()
+        self.assertIn("Invalid FQL filter", result["error"])
+
     def test_search_case_files_without_scope_and_bad_case_id(self):
         self.mock_client.command.return_value = _ok([])
         result = self.module.search_case_files(case_id=None, filter=None, limit=50, offset=0)

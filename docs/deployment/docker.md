@@ -93,11 +93,10 @@ docker run -i --rm \
 > The `-i` flag is required when using the default stdio transport.
 
 The HTTP transports have no authentication by default. Inside a container the server binds to
-`0.0.0.0`, so the DNS-rebinding protection it applies to a loopback bind is off, even when the port is
-published only on `127.0.0.1`. A web page open in your browser could then reach the endpoint. Always set
-an API key (`--api-key` or `FALCON_MCP_API_KEY`) for HTTP in Docker, otherwise anyone who can reach the
-port can drive the server with your CrowdStrike credentials. Add `--require-api-key` so a missing key
-stops the server instead of starting it open. `-p 127.0.0.1:...` keeps the port off other machines;
+`0.0.0.0`. Without a key it rejects web pages from unknown origins there, but not other programs. Always
+set an API key (`--api-key` or `FALCON_MCP_API_KEY`) for HTTP in Docker, otherwise anyone who can reach
+the port can drive the server with your CrowdStrike credentials. Add `--require-api-key` so a missing
+key stops the server instead of starting it open. `-p 127.0.0.1:...` keeps the port off other machines;
 publish it more widely only behind a gateway that authenticates callers.
 
 See [HTTP Transport Security](../getting-started/configuration.md#http-transport-security).

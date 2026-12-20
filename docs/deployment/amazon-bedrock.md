@@ -46,7 +46,7 @@ The MCP Server requires internet connectivity to communicate with CrowdStrike's 
 | `FALCON_MCP_PORT` | `8000` | Server port |
 | `FALCON_MCP_USER_AGENT_COMMENT` | `AWS/Bedrock/AgentCore` | Request identifier |
 | `FALCON_MCP_STATELESS_HTTP` | `true` | **Required** for AgentCore |
-| `FALCON_MCP_API_KEY` | *(optional)* | API key to secure the MCP endpoint |
+| `FALCON_MCP_API_KEY` | *(optional)* | API key to secure the MCP endpoint. Leave it unset rather than empty: an empty key stops the server from starting |
 | `FALCON_MCP_MODULES` | *(optional)* | Comma-separated list of modules to enable. Defaults to all modules when unset |
 | `FALCON_MEMBER_CID` | *(optional)* | Child CID for Flight Control (MSSP multi-tenancy). Targets a specific child CID when authenticating with parent credentials |
 | `FALCON_MCP_DEBUG` | `false` | Enable debug logging |

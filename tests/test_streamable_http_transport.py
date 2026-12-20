@@ -39,7 +39,13 @@ class TestStreamableHttpTransport(unittest.TestCase):
         server = FalconMCPServer(debug=True, host="0.0.0.0", port=8080)
 
         # Test streamable-http transport
-        server.run("streamable-http")
+        with patch(
+            "falcon_mcp.server.origin_guard_middleware", side_effect=lambda app, _origins: app
+        ) as mock_origin_guard:
+            server.run("streamable-http")
+
+        # Bound beyond loopback without a key, so web origins are checked
+        mock_origin_guard.assert_called_once()
 
         # Verify uvicorn was called with correct parameters
         mock_uvicorn.run.assert_called_once_with(
@@ -269,7 +275,13 @@ class TestStreamableHttpTransport(unittest.TestCase):
         server = FalconMCPServer(debug=True, host="192.168.1.100", port=9000)
 
         # Test streamable-http transport with custom parameters
-        server.run("streamable-http")
+        with patch(
+            "falcon_mcp.server.origin_guard_middleware", side_effect=lambda app, _origins: app
+        ) as mock_origin_guard:
+            server.run("streamable-http")
+
+        # Bound beyond loopback without a key, so web origins are checked
+        mock_origin_guard.assert_called_once()
 
         # Verify uvicorn was called with custom parameters
         mock_uvicorn.run.assert_called_once_with(

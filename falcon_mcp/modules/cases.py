@@ -14,6 +14,7 @@ from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from falcon_mcp.common.errors import _format_error_response, handle_api_response
+from falcon_mcp.common.fql import scope_fql_filter
 from falcon_mcp.common.logging import get_logger
 from falcon_mcp.modules.base import BaseModule
 from falcon_mcp.resources.cases import (
@@ -1006,9 +1007,12 @@ class CasesModule(BaseModule):
                 ]
             id_list = ",".join(f"'{case_id}'" for case_id in case_ids)
             scope = f"case_id:[{id_list}]"
-            # The caller's filter is parenthesized so an OR inside it cannot
-            # widen the result beyond the requested cases.
-            scoped_filter = f"{scope}+({filter})" if filter else scope
+            try:
+                scoped_filter = scope_fql_filter(scope, filter)
+            except ValueError as e:
+                return [
+                    _format_error_response(str(e), operation="aggregates_file_details_post_v1")
+                ]
 
         result = self._base_aggregate(
             operation="aggregates_file_details_post_v1",
@@ -1075,8 +1079,10 @@ class CasesModule(BaseModule):
                     operation=operation,
                 )
             scope = f"case_id:'{case_id.strip()}'"
-            # Parenthesized so an OR in the caller's filter can't widen the scope
-            scoped = f"{scope}+({filter})" if filter else scope
+            try:
+                scoped = scope_fql_filter(scope, filter)
+            except ValueError as e:
+                return _format_error_response(str(e), operation=operation)
 
         parameters: dict[str, Any] = {"limit": limit, "offset": offset}
         if scoped:
