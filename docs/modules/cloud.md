@@ -1,10 +1,10 @@
 <!-- meta:title Cloud Security -->
-<!-- meta:description Accessing and analyzing CrowdStrike Falcon cloud resources like Kubernetes & Containers Inventory, Images Vulnerabilities, Cloud Assets, IOM Findings, CSPM Suppression Rules, Cloud Risks, Cloud Groups, and Cloud Insights -->
+<!-- meta:description Accessing and analyzing CrowdStrike Falcon cloud resources like Kubernetes & Containers Inventory, Container Images, Images Vulnerabilities, Cloud Assets, IOM Findings, CSPM Suppression Rules, Cloud Risks, Cloud Groups, and Cloud Insights -->
 <!-- meta:section modules -->
 <!-- meta:link-base /eyas-mcp/ -->
 <!-- frontmatter:sidebar order:10 -->
 
-Accessing and analyzing CrowdStrike Falcon cloud resources like Kubernetes & Containers Inventory, Images Vulnerabilities, Cloud Assets, IOM Findings, CSPM Suppression Rules, Cloud Risks, Cloud Groups, and Cloud Insights
+Accessing and analyzing CrowdStrike Falcon cloud resources like Kubernetes & Containers Inventory, Container Images, Images Vulnerabilities, Cloud Assets, IOM Findings, CSPM Suppression Rules, Cloud Risks, Cloud Groups, and Cloud Insights
 
 ## API Scopes
 
@@ -136,6 +136,26 @@ Responses include `pagination.total` (the total number of records matching the f
 **Example prompts:**
 
 - "Find image vulnerabilities with CVSS score above 7"
+
+### `falcon_search_container_images`
+
+**Required scopes:** `Falcon Container Image:read`
+
+Search the container image inventory assessed by Falcon Cloud Security.
+
+Use this to find images by registry, repository, tag or digest, or every image
+that contains a given CVE. Returns one record per image with its registry,
+repository, tag, digest, base OS, highest severities, and counts of
+vulnerabilities, detections, packages and containers. To list the CVEs
+themselves, use falcon_search_images_vulnerabilities. Consult
+falcon://cloud/container-images/fql-guide before constructing filter expressions.
+Responses include `pagination.total` (the total number of records matching the filter, or null when the API does not report a count) — use it to answer "how many" questions.
+
+**Example prompts:**
+
+- "Which container images contain CVE-2021-44228?"
+- "Show me the most vulnerable container images"
+- "List images from our registry with high-severity detections"
 
 ### `falcon_search_iom_findings`
 
@@ -280,5 +300,6 @@ name, selectors, business impact, and environment tags.
 - **`falcon://cloud/cspm-assets/fql-guide`**: Contains the guide for the `filter` param of the `falcon_search_cspm_assets` tool.
 - **`falcon://cloud/kubernetes-containers/fql-guide`**: Contains the guide for the `filter` param of the `falcon_search_kubernetes_containers` and `falcon_count_kubernetes_containers` tools.
 - **`falcon://cloud/images-vulnerabilities/fql-guide`**: Contains the guide for the `filter` param of the `falcon_search_images_vulnerabilities` tool.
+- **`falcon://cloud/container-images/fql-guide`**: Contains the guide for the `filter` param of the `falcon_search_container_images` tool.
 - **`falcon://cloud/cspm-iom-findings/fql-guide`**: Contains the guide for the `filter` param of the `falcon_search_iom_findings` tool.
 - **`falcon://cloud/cloud-risks/fql-guide`**: Contains the guide for the `filter` param of the `falcon_search_cloud_risks` tool.

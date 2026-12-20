@@ -1,4 +1,4 @@
-"""Kubernetes containers and image vulnerability tools mixin for the Cloud Security module."""
+"""Kubernetes containers, container images and image vulnerability tools mixin for the Cloud Security module."""
 
 from textwrap import dedent
 from typing import Any
@@ -7,23 +7,28 @@ from mcp.server import MCPServer
 from mcp.server.mcpserver.resources import TextResource
 from pydantic import Field
 
-from falcon_mcp.common.errors import handle_api_response
+from falcon_mcp.common.errors import _format_error_response, handle_api_response
 from falcon_mcp.common.utils import prepare_api_parameters
 from falcon_mcp.modules.cloud.cloud_base import _CloudBase
 from falcon_mcp.resources.cloud import (
+    CONTAINER_IMAGES_FQL_DOCUMENTATION,
     IMAGES_VULNERABILITIES_FQL_DOCUMENTATION,
     KUBERNETES_CONTAINERS_FQL_DOCUMENTATION,
 )
 
+# GetCombinedImages rejects any page that reaches past this many images.
+_MAX_IMAGE_WINDOW = 10_000
+
 
 class _CloudContainersMixin(_CloudBase):
-    """Tools for querying Kubernetes containers and image vulnerabilities."""
+    """Tools for querying Kubernetes containers, container images and image vulnerabilities."""
 
     def register_tools(self, server: MCPServer) -> None:
         super().register_tools(server)
         self._add_tool(server=server, method=self.search_kubernetes_containers, name="search_kubernetes_containers")
         self._add_tool(server=server, method=self.count_kubernetes_containers, name="count_kubernetes_containers")
         self._add_tool(server=server, method=self.search_images_vulnerabilities, name="search_images_vulnerabilities")
+        self._add_tool(server=server, method=self.search_container_images, name="search_container_images")
 
     def register_resources(self, server: MCPServer) -> None:
         super().register_resources(server)
@@ -44,6 +49,12 @@ class _CloudContainersMixin(_CloudBase):
                 "`falcon_search_images_vulnerabilities` tool."
             ),
             text=IMAGES_VULNERABILITIES_FQL_DOCUMENTATION,
+        ))
+        self._add_resource(server, TextResource(
+            uri="falcon://cloud/container-images/fql-guide",
+            name="falcon_search_container_images_fql_guide",
+            description="Contains the guide for the `filter` param of the `falcon_search_container_images` tool.",
+            text=CONTAINER_IMAGES_FQL_DOCUMENTATION,
         ))
 
     def search_kubernetes_containers(
@@ -184,3 +195,71 @@ class _CloudContainersMixin(_CloudBase):
         if self._is_error(result):
             return [result]
         return self._build_pagination_envelope(result, pagination, filter)
+
+    def search_container_images(
+        self,
+        filter: str | None = Field(
+            default=None,
+            description="FQL filter expression. See `falcon://cloud/container-images/fql-guide` for syntax.",
+            examples=["cve_id:'CVE-2021-44228'", "vulnerability_severity:'Critical'", "repository:*'*api*'"],
+        ),
+        limit: int = Field(
+            default=20,
+            ge=1,
+            le=100,
+            description="The maximum number of images to return in this response (default: 20; max: 100). Use with the offset parameter to manage pagination of results.",
+        ),
+        offset: int = Field(
+            default=0,
+            ge=0,
+            description="Starting index of overall result set from which to return images. offset + limit can't exceed 10000.",
+        ),
+        sort: str | None = Field(
+            default=None,
+            description=dedent("""
+                Sort images using these options:
+
+                vulnerabilities: Number of vulnerabilities in the image
+                detections: Number of detections on the image
+                packages: Number of packages in the image
+                first_seen: When the image was first assessed
+                last_seen: When the image was last seen
+                registry, repository, tag, image_digest: Alphabetical
+
+                Use 'vulnerabilities.desc' for the most vulnerable images first. The
+                severity columns sort alphabetically, not by rank, so filter on
+                severity instead of sorting by it.
+
+                Examples: 'vulnerabilities.desc', 'first_seen.desc'
+            """).strip(),
+            examples=["vulnerabilities.desc", "first_seen.desc"],
+        ),
+    ) -> list[dict[str, Any]] | dict[str, Any]:
+        """Search the container image inventory assessed by Falcon Cloud Security.
+
+        Use this to find images by registry, repository, tag or digest, or every image
+        that contains a given CVE. Returns one record per image with its registry,
+        repository, tag, digest, base OS, highest severities, and counts of
+        vulnerabilities, detections, packages and containers. To list the CVEs
+        themselves, use falcon_search_images_vulnerabilities. Consult
+        falcon://cloud/container-images/fql-guide before constructing filter expressions.
+        Responses include `pagination.total` (the total number of records matching the filter, or null when the API does not report a count) — use it to answer "how many" questions.
+        """
+        operation = "GetCombinedImages"
+        if offset + limit > _MAX_IMAGE_WINDOW:
+            return [
+                _format_error_response(
+                    f"offset + limit can't exceed {_MAX_IMAGE_WINDOW}. Narrow the filter to "
+                    "reach later images.",
+                    operation=operation,
+                )
+            ]
+
+        results, pagination = self._base_search_with_meta(
+            operation=operation,
+            search_params={"filter": filter, "limit": limit, "offset": offset, "sort": sort},
+            error_message="Failed to search container images",
+        )
+        if self._is_error(results):
+            return [results]
+        return self._build_pagination_envelope(results, pagination, filter)
