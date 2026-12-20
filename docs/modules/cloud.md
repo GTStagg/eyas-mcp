@@ -1,10 +1,10 @@
 <!-- meta:title Cloud Security -->
-<!-- meta:description Accessing and analyzing CrowdStrike Falcon cloud resources like Kubernetes & Containers Inventory, Container Images, Images Vulnerabilities, Cloud Assets, IOM Findings, CSPM Suppression Rules, Cloud Risks, Cloud Groups, and Cloud Insights -->
+<!-- meta:description Accessing and analyzing CrowdStrike Falcon cloud resources like Kubernetes & Containers Inventory, Container Images, Images Vulnerabilities, Cloud Assets, IOM Findings, CSPM Suppression Rules, Cloud Risks, Cloud Groups, Cloud Insights, and Compliance -->
 <!-- meta:section modules -->
 <!-- meta:link-base /eyas-mcp/ -->
 <!-- frontmatter:sidebar order:10 -->
 
-Accessing and analyzing CrowdStrike Falcon cloud resources like Kubernetes & Containers Inventory, Container Images, Images Vulnerabilities, Cloud Assets, IOM Findings, CSPM Suppression Rules, Cloud Risks, Cloud Groups, and Cloud Insights
+Accessing and analyzing CrowdStrike Falcon cloud resources like Kubernetes & Containers Inventory, Container Images, Images Vulnerabilities, Cloud Assets, IOM Findings, CSPM Suppression Rules, Cloud Risks, Cloud Groups, Cloud Insights, and Compliance
 
 ## API Scopes
 
@@ -294,6 +294,62 @@ name, selectors, business impact, and environment tags.
 
 - "Get the details for cloud group abc-123"
 
+### `falcon_search_compliance_frameworks`
+
+**Required scopes:** `Cloud Security Policies:read`
+
+List the cloud compliance frameworks and benchmarks Falcon assesses against.
+
+Use this to find a framework's ID for falcon_get_compliance_posture, for example
+CIS, NIST, PCI DSS, SOC 2, HIPAA or a custom framework. Each version is its own
+framework. Returns the name, version, authority and `uuid` of each. Consult
+falcon://cloud/compliance-frameworks/fql-guide before constructing filter expressions.
+Responses include `pagination.total` (the total number of records matching the filter, or null when the API does not report a count) — use it to answer "how many" questions.
+
+**Example prompts:**
+
+- "Which compliance frameworks are available for AWS?"
+- "List our custom compliance frameworks"
+
+### `falcon_search_compliance_controls`
+
+**Required scopes:** `Cloud Security Policies:read`
+
+Search the controls that make up cloud compliance frameworks.
+
+Use this to see what a framework requires, or which frameworks cover a topic such
+as encryption or logging. Returns each control's name, section, requirement number,
+authority and framework. For how well the environment meets them, use
+falcon_get_compliance_posture, where a requirement's `id` is the control's `uuid`.
+Consult falcon://cloud/compliance-controls/fql-guide before constructing filter
+expressions.
+Responses include `pagination.total` (the total number of records matching the filter, or null when the API does not report a count) — use it to answer "how many" questions.
+
+**Example prompts:**
+
+- "What does CIS 5.0.0 AWS Foundations require for logging?"
+- "Which PCI DSS v4.0 controls cover encryption?"
+
+### `falcon_get_compliance_posture`
+
+**Required scopes:** `Cloud Security API Assets:read`
+
+Get compliance scores for cloud frameworks, by section and requirement.
+
+Use this to answer how compliant the cloud environment is with a framework such as
+CIS or PCI DSS, and which sections or requirements score lowest. Scores run from 0
+to 100. A null score means nothing was scored, which is not the same as 0: the
+framework may not apply to the connected accounts, or the filter matched no
+resources. Each section reports how many requirements were scored, how many are
+below 100 and how many had no score. To find the failing resources, use
+falcon_search_iom_findings. Consult falcon://cloud/compliance-posture/fql-guide
+before constructing filter expressions.
+
+**Example prompts:**
+
+- "How compliant are we with CIS 5.0.0 AWS Foundations?"
+- "Which NIST 800-53 sections score lowest in our AWS accounts?"
+
 ## Resources
 
 - **`falcon://cloud/cloud-insights/fql-guide`**: Contains the guide for the `filter` param of the `falcon_search_cloud_insights` tool.
@@ -303,3 +359,6 @@ name, selectors, business impact, and environment tags.
 - **`falcon://cloud/container-images/fql-guide`**: Contains the guide for the `filter` param of the `falcon_search_container_images` tool.
 - **`falcon://cloud/cspm-iom-findings/fql-guide`**: Contains the guide for the `filter` param of the `falcon_search_iom_findings` tool.
 - **`falcon://cloud/cloud-risks/fql-guide`**: Contains the guide for the `filter` param of the `falcon_search_cloud_risks` tool.
+- **`falcon://cloud/compliance-frameworks/fql-guide`**: Contains the guide for the `filter` param of the `falcon_search_compliance_frameworks` tool.
+- **`falcon://cloud/compliance-controls/fql-guide`**: Contains the guide for the `filter` param of the `falcon_search_compliance_controls` tool.
+- **`falcon://cloud/compliance-posture/fql-guide`**: Contains the guide for the `filter` param of the `falcon_get_compliance_posture` tool.

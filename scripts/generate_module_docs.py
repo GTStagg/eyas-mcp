@@ -281,6 +281,18 @@ TOOL_EXAMPLES: dict[str, list[str]] = {
         "List all insight definitions across all categories",
         "Which compliance controls map to cloud network insights?",
     ],
+    "falcon_search_compliance_frameworks": [
+        "Which compliance frameworks are available for AWS?",
+        "List our custom compliance frameworks",
+    ],
+    "falcon_search_compliance_controls": [
+        "What does CIS 5.0.0 AWS Foundations require for logging?",
+        "Which PCI DSS v4.0 controls cover encryption?",
+    ],
+    "falcon_get_compliance_posture": [
+        "How compliant are we with CIS 5.0.0 AWS Foundations?",
+        "Which NIST 800-53 sections score lowest in our AWS accounts?",
+    ],
     # Custom IOA
     "falcon_search_ioa_rule_groups": [
         "Find enabled Windows Custom IOA rule groups",

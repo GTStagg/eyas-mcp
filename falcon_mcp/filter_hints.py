@@ -226,6 +226,23 @@ FILTER_HINTS: dict[str, str] = {
         "Ex: severity:'Critical'+status:'Open'+cloud_provider:'aws'. "
         "Also: threat_actors (adversary/threat group name), risk_factor (risk factor identifier like PUBLIC_ACCESS)."
     ),
+    # === Cloud: Compliance ===
+    "falcon_search_compliance_frameworks": (
+        "Fields: compliance_framework_name, compliance_framework_version, "
+        "compliance_framework_authority (CIS|NIST|PCI|ISO|SOC2|HIPAA|Custom and others, "
+        "case-sensitive). Substring match ignores case: compliance_framework_name:*'*aws*'."
+    ),
+    "falcon_search_compliance_controls": (
+        "Fields: compliance_control_benchmark_name (the framework name), "
+        "compliance_control_name, compliance_control_section, compliance_control_requirement, "
+        "compliance_control_authority, compliance_control_benchmark_version. "
+        "Substring match ignores case: compliance_control_name:*'*encrypt*'."
+    ),
+    "falcon_get_compliance_posture": (
+        "Limits which cloud resources are scored. Common fields: cloud_provider (aws|azure|gcp — "
+        "lowercase only), account_id, account_name, region, resource_type, environment, groups, "
+        "tag_key, tag_value. A value that matches nothing returns null scores, not an error."
+    ),
     # === Correlation Rules ===
     "falcon_search_correlation_rules": (
         "Common fields: name, status (active|inactive), state (published|unpublished|draft), "
