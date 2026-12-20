@@ -8,12 +8,13 @@ eyas-mcp was imported from falcon-mcp v0.20.2 and has been developed independent
 
 ## At a glance
 
-| | falcon-mcp v0.20.2 | eyas-mcp 0.23.0 |
+| | falcon-mcp v0.20.2 | eyas-mcp 0.24.0 |
 |---|---|---|
 | Modules | 28 | 37 |
-| Tools | 170 | 294 (124 added, none removed or renamed) |
+| Tools | 170 | 298 (128 added, none removed or renamed) |
 | Tools that change tenant state | 47 | 92 |
 | FalconPy minimum | 1.6.4 | 1.6.7 |
+| MCP Python SDK | 1.x | 2.x |
 
 Tool names, the `falcon_mcp` package and the `FALCON_MCP_*` variables are unchanged, so existing prompts and configurations keep working.
 
@@ -71,7 +72,8 @@ Every tool tells MCP clients whether it reads or changes tenant state, and wheth
 
 ### Hardening
 
-- An HTTP server can refuse to start without an API key (`--require-api-key`), and a malformed key gets a 401 instead of a server error.
+- An HTTP server can refuse to start without an API key (`--require-api-key`), never starts with an empty one, and answers a malformed key with a 401 instead of a server error.
+- A server on the network without a key rejects requests from unknown websites.
 - Proxy credentials stay out of debug logs, and logs show only the last four characters of a member CID.
 - API error details keep the status code and body and leave out response headers.
 - Tool arguments are checked so they can't add clauses to FQL filters, chain extra RTR commands or alter GraphQL queries.

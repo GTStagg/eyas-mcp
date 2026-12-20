@@ -85,6 +85,14 @@ eyas-mcp --transport streamable-http --stateless-http
 > IAM or private ingress, but only when that's configured. Confirm that an unauthenticated request from
 > outside is rejected, and consider `--api-key` as well.
 
+## Limits on HTTP Requests
+
+- **Web origins:** without `--api-key`, a server bound beyond loopback rejects browser requests from
+  unknown websites with `403`. List the ones to accept in `--allowed-origins`. See
+  [HTTP Transport Security](../getting-started/configuration.md#http-transport-security).
+- **Request size:** a request can be up to 48 MiB. Files are sent base64-encoded, which adds about a
+  third to their size. A reverse proxy in front of the server may have a lower limit of its own.
+
 ## Client Compatibility
 
 | Client | stdio | SSE | streamable-http |

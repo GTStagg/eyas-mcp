@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.24.0 (2026-12-19)
+
+Cloud compliance and container image tools, the move to the MCP Python SDK 2.x, and safer HTTP and filter handling. Before upgrading an HTTP deployment, check that `FALCON_MCP_API_KEY` isn't set to an empty value, because the server now refuses to start with one.
 
 ### Features
 
@@ -20,6 +22,10 @@
 * **http:** the API key check compares the `x-api-key` header's raw bytes with the UTF-8 encoded key, so a key with non-ASCII characters is accepted when a client sends it as UTF-8. Before, Starlette's latin-1 decoding made the correct key fail and the same characters sent as latin-1 pass. A key that can't be encoded now fails when the server starts
 * **http:** a `Content-Type` header that isn't valid UTF-8 is passed through instead of returning HTTP 500
 * **http:** requests up to 48 MiB are accepted over Streamable HTTP and SSE. The SDK's 4 MiB limit rejected `falcon_upload_sandbox_sample` and Message Center attachments above about 3 MB with HTTP 413, because tool calls carry files base64-encoded
+
+### Documentation
+
+* the Python client sample in [Building Your Own Integration](docs/usage/building-integrations.md) works with the MCP Python SDK 2.x, and the CLI and transport pages cover `--allowed-origins` and the request size limit
 
 ## 0.23.0 (2026-11-18)
 
