@@ -29,6 +29,7 @@ class TestHostsModule(TestModules):
             "falcon_get_host_online_state",
             "falcon_get_host_network_history",
             "falcon_get_host_login_history",
+            "falcon_get_host_changes",
             "falcon_search_hidden_hosts",
             "falcon_hide_hosts",
             "falcon_unhide_hosts",
@@ -47,6 +48,7 @@ class TestHostsModule(TestModules):
             "falcon_get_host_online_state",
             "falcon_get_host_network_history",
             "falcon_get_host_login_history",
+            "falcon_get_host_changes",
             "falcon_search_hidden_hosts",
         ):
             with self.subTest(tool=name):

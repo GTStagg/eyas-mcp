@@ -41,8 +41,8 @@ SCOPE_PROBES: tuple[ScopeProbe, ...] = (
         "AIDR:read", ("guardian",), "aidr_events_query", override="GET,/aidr/queries/agents/v1"
     ),
     ScopeProbe("Actors (Falcon Intelligence):read", ("intel",), "QueryIntelActorEntities"),
-    ScopeProbe("Alerts:read", ("detections", "idp"), "GetQueriesAlertsV2"),
-    ScopeProbe("Assets:read", ("discover",), "query_hosts"),
+    ScopeProbe("Alerts:read", ("detections", "hosts", "idp"), "GetQueriesAlertsV2"),
+    ScopeProbe("Assets:read", ("discover", "hosts"), "query_hosts"),
     ScopeProbe("CAO Hunting:read", ("hunting",), "SearchHuntingGuides"),
     ScopeProbe("Case Templates:read", ("cases",), "queries_templates_get_v1"),
     ScopeProbe("Cases:read", ("cases",), "queries_cases_get_v1"),
@@ -79,13 +79,13 @@ SCOPE_PROBES: tuple[ScopeProbe, ...] = (
     ScopeProbe(
         "Monitoring rules (Falcon Intelligence Recon):read", ("recon",), "QueryRulesV1"
     ),
-    ScopeProbe("NGSIEM:read", ("ngsiem",), "ExternalListDataConnections"),
+    ScopeProbe("NGSIEM:read", ("hosts", "ngsiem"), "ExternalListDataConnections"),
     ScopeProbe(
         "Network Containment Allowlist:read", ("hosts",), "QueryContainmentAllowlistRules", {}
     ),
     ScopeProbe("On-demand scans (ODS):read", ("ods",), "query_scans"),
     ScopeProbe("Prevention Policies:read", ("policies",), "queryPreventionPolicies"),
-    ScopeProbe("Quarantined Files:read", ("quarantine",), "QueryQuarantineFiles"),
+    ScopeProbe("Quarantined Files:read", ("hosts", "quarantine"), "QueryQuarantineFiles"),
     ScopeProbe("Real time response:read", ("rtr",), "RTR_ListAllSessions"),
     ScopeProbe("Reports (Falcon Intelligence):read", ("intel",), "QueryIntelReportEntities"),
     ScopeProbe("Response Policies:read", ("policies",), "queryRTResponsePolicies"),
@@ -107,7 +107,7 @@ SCOPE_PROBES: tuple[ScopeProbe, ...] = (
     ScopeProbe("Threatgraph:read", ("detections", "threatgraph"), "queries_edgetypes_get", {}),
     ScopeProbe("User Management:read", ("users",), "queriesRolesV1", {}),
     ScopeProbe("Vulnerabilities (Falcon Intelligence):read", ("intel",), "QueryVulnerabilities"),
-    ScopeProbe("Vulnerabilities:read", ("spotlight",), "combinedQueryInstalledPatches"),
+    ScopeProbe("Vulnerabilities:read", ("hosts", "spotlight"), "combinedQueryInstalledPatches"),
     ScopeProbe("Workflows:read", ("fusion",), "WorkflowDefinitionsCombined"),
     ScopeProbe(
         "Zero Trust Assessment:read",

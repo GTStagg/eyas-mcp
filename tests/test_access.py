@@ -167,9 +167,18 @@ class TestCheckScopes(unittest.TestCase):
         client = fake_client()
         result = run(check_scopes(client, {"hosts"}))
         self.assertEqual(
-            set(result["working"]), {"Hosts:read", "Network Containment Allowlist:read"}
+            set(result["working"]),
+            {
+                "Alerts:read",
+                "Assets:read",
+                "Hosts:read",
+                "NGSIEM:read",
+                "Network Containment Allowlist:read",
+                "Quarantined Files:read",
+                "Vulnerabilities:read",
+            },
         )
-        self.assertEqual(client.command_async.await_count, 2)
+        self.assertEqual(client.command_async.await_count, 7)
         self.assertEqual(result["not_checked"], [])
 
     def test_sorts_each_outcome(self):
