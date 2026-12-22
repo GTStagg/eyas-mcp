@@ -156,7 +156,7 @@ uv run python scripts/generate_module_docs.py
 
 ## CI Freshness Check
 
-The `.github/workflows/docs-check.yml` workflow ensures module documentation stays in sync with the code. On pull requests that touch `falcon_mcp/`, `scripts/generate_module_docs.py`, or `docs/`, the workflow:
+The `.github/workflows/docs-check.yml` workflow ensures module documentation stays in sync with the code. On every pull request to `main`, the workflow:
 
 1. Runs `uv run python scripts/generate_module_docs.py`
 2. Checks `git diff --exit-code docs/modules/`

@@ -1,14 +1,10 @@
 name: Docker Build Test
 
 on:
+  # No path filter: docker-build-test is a required check in the main ruleset,
+  # and a filtered-out run never reports, which blocks the PR.
   pull_request:
     branches: [ main ]
-    paths:
-      - 'Dockerfile'
-      - 'pyproject.toml'
-      - 'uv.lock'
-      - 'falcon_mcp/**'
-      - '.github/workflows/docker-build-test.yml'
 
 permissions:
   contents: read
