@@ -32,6 +32,7 @@ Any MCP client may drive this server, so a tool's annotations are its safety con
 A new tool also needs:
 
 - a scope entry for every operation it calls, in `falcon_mcp/common/api_scopes.py`
+- a probe in `SCOPE_PROBES` in `falcon_mcp/access.py` if it's the first to need a read scope, or the first in its module to (`tests/test_access.py` catches a missing one)
 - a hint in `falcon_mcp/filter_hints.py` if it takes an FQL filter, and an FQL guide resource in its module at `falcon://{module}/{path}/{kind}-guide`
 - for write tools, an entry in `MUTATING_TOOL_ALLOWLIST` in `tests/test_mcp_compliance.py`
 - a case in `tests/modules/test_reorder_wiring.py` if it calls `_reorder_by_ids`

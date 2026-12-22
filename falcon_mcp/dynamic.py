@@ -1,10 +1,11 @@
 """
 Dynamic mode for Falcon MCP Server.
 
-Registers three tools total: falcon_search_tools and falcon_execute_tool are the
-discovery pair, and falcon_list_enabled_tools is the always-on inventory tool. Together
-they reach the full tool surface on demand, keeping the context window small while
-every capability stays reachable.
+Registers falcon_search_tools to find a tool and two ways to run it:
+falcon_call_read_only_tool, which refuses anything that changes tenant state, and
+falcon_execute_tool, which runs any tool. With the server's always-on tools they reach
+the full tool surface on demand, keeping the context window small while every
+capability stays reachable.
 """
 
 import re
@@ -201,8 +202,8 @@ class DynamicToolCatalog:
 
         for tool_name, tool_obj in all_tools.items():
             # Omitting a withheld tool here is the whole enforcement: it is then
-            # absent from falcon_search_tools and 404s in falcon_execute_tool, so the
-            # executor is not a bypass.
+            # absent from falcon_search_tools and 404s in both executors, so neither is
+            # a bypass.
             if tool_name in self.resolution.removed:
                 # Named here because this path never calls server.remove_tool, so
                 # --debug would otherwise report a count with no names behind it.
@@ -490,10 +491,10 @@ class DynamicToolCatalog:
 
 
 class DynamicMode:
-    """Registers the discovery pair: falcon_search_tools + falcon_execute_tool.
+    """Registers falcon_search_tools and the two executors.
 
-    falcon_list_enabled_tools, the third dynamic-mode tool, is registered by the
-    server itself since it is always on, in both modes.
+    The other dynamic-mode tools, such as falcon_list_enabled_tools, are registered by
+    the server itself since they are always on, in both modes.
     """
 
     def __init__(
@@ -509,6 +510,14 @@ class DynamicMode:
         self.server.add_tool(
             self._search_tools,
             name="falcon_search_tools",
+            annotations=READ_ONLY_ANNOTATIONS,
+            structured_output=False,
+        )
+        # A read-only executor of its own lets a client approve every read once without
+        # also approving writes, which one executor for both can't offer.
+        self.server.add_tool(
+            self._call_read_only_tool,
+            name="falcon_call_read_only_tool",
             annotations=READ_ONLY_ANNOTATIONS,
             structured_output=False,
         )
@@ -588,7 +597,9 @@ class DynamicMode:
         Then get the schema: call this tool again with tool_names set to the names you
         picked, and those entries come back with every parameter (type, required,
         description, examples, and filter-syntax hints where the tool takes a filter),
-        ready to pass to falcon_execute_tool. Naming several at once compares them.
+        ready to pass on. Naming several at once compares them. Run a tool whose
+        read_only flag is true with falcon_call_read_only_tool, and any other with
+        falcon_execute_tool.
 
         Read total and truncated to tell a capped list from a complete one, and hint
         for how much of the query each result matched.
@@ -670,7 +681,8 @@ class DynamicMode:
         hints.append(
             "These results carry no parameters. Pick the tool you want, then call "
             "falcon_search_tools again with tool_names=[its name] to get the "
-            "parameters before calling falcon_execute_tool."
+            "parameters. Then run it with falcon_call_read_only_tool if read_only is "
+            "true, or falcon_execute_tool if not."
         )
         envelope["hint"] = " ".join(hints)
         return envelope
@@ -717,6 +729,37 @@ class DynamicMode:
             envelope["hint"] = " ".join(hints)
         return envelope
 
+    async def _call_read_only_tool(
+        self,
+        tool_name: str = Field(
+            description="Exact name of a read-only tool (read_only: true in falcon_search_tools results).",
+        ),
+        parameters: dict[str, Any] = Field(
+            default_factory=dict,
+            description="Tool parameters as a JSON object.",
+        ),
+    ) -> Any:
+        """Call a read-only Falcon tool by name. Never changes tenant state.
+
+        Use this for every tool falcon_search_tools marks read_only: true. It refuses any
+        other tool; those run through falcon_execute_tool, after confirming the user's
+        intent. Get the tool's parameters first by calling falcon_search_tools with
+        tool_names. Results are the same as falcon_execute_tool's.
+        """
+        entry = self.catalog.get(tool_name)
+        if entry is not None:
+            # Fails closed: a tool with no annotations is refused, though the catalog
+            # displays it as a read.
+            annotations = entry.tool.annotations
+            if annotations is None or annotations.read_only_hint is not True:
+                return {
+                    "error": f"'{tool_name}' isn't a read-only tool, so "
+                    "falcon_call_read_only_tool doesn't run it. The tool is available: "
+                    "confirm the user's intent, then call falcon_execute_tool.",
+                    "tool": tool_name,
+                }
+        return await self._dispatch(tool_name, parameters)
+
     async def _execute_tool(
         self,
         tool_name: str = Field(
@@ -732,11 +775,16 @@ class DynamicMode:
         Call falcon_search_tools first: search by keyword to find the tool, then call
         it again with tool_names to get the parameter schema and the mutation risk
         (read_only / destructive fields). Do not execute destructive tools without
-        confirming the user's intent.
+        confirming the user's intent. For a read_only tool, prefer
+        falcon_call_read_only_tool, which can't change tenant state.
         Results are returned in full — use each tool's own limit parameter to control
         response volume. Empty result sets return a dict with results, pagination, and
         hint keys rather than a bare empty list.
         """
+        return await self._dispatch(tool_name, parameters)
+
+    async def _dispatch(self, tool_name: str, parameters: dict[str, Any]) -> Any:
+        """Run a catalog tool, or explain why this server doesn't have it."""
         entry = self.catalog.get(tool_name)
         if not entry:
             # A tool the policy withheld is absent from the catalog exactly like one

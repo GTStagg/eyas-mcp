@@ -22,6 +22,8 @@ Before using eyas-mcp, you need to create API credentials in your CrowdStrike co
 
 Each module requires specific CrowdStrike API scopes. See the [Module Overview](../modules/overview.md) for a complete list of modules and their required scopes.
 
+To see which read scopes your API client has, ask your assistant to run `falcon_check_access` with `check_scopes` on. It tries one small read per scope and lists the ones Falcon refuses, with the modules each affects. Add `Sensor Download:read` if you want it to name the tenant without reading a host record.
+
 ## API Region URLs
 
 Select the correct base URL for your CrowdStrike region:

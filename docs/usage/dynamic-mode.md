@@ -1,5 +1,5 @@
 <!-- meta:title Dynamic Mode -->
-<!-- meta:description Reduce context usage by exposing three tools instead of all module tools. -->
+<!-- meta:description Reduce context usage by exposing six tools instead of all module tools. -->
 <!-- meta:section usage -->
 <!-- meta:link-base /eyas-mcp/ -->
 
@@ -7,10 +7,10 @@ eyas-mcp registers one tool schema per tool across all enabled modules. As the m
 set grows, this balloons the context window that AI clients must hold in every conversation — even
 for tools that will never be called in that session.
 
-Dynamic mode solves this by replacing the full tool surface with three tools. Two are the
-discovery pair: `falcon_search_tools` to find a tool and look up its parameter schema, and
-`falcon_execute_tool` to run it. The third, `falcon_list_enabled_tools`, is always on and
-returns the full inventory of Falcon tools available on the server. The agent fetches the
+Dynamic mode solves this by replacing the full tool surface with six tools. The agent finds a
+tool and its parameter schema with `falcon_search_tools`, then runs it with
+`falcon_call_read_only_tool` or `falcon_execute_tool`. The other three are always on, in both
+modes: the tool inventory, the guides and the access check. The agent fetches the
 schema for exactly the tools it needs, paying a short discovery round-trip instead of a large
 up-front context cost.
 
@@ -44,15 +44,16 @@ are loaded into the catalog and `--transport` to choose the server transport.
 
 ## How It Works
 
-With dynamic mode enabled, the server exposes three tools instead of the full module surface —
-the `falcon_search_tools` / `falcon_execute_tool` discovery pair plus the always-on
-`falcon_list_enabled_tools`:
+With dynamic mode enabled, the server exposes these tools instead of the full module surface:
 
 | Tool | Purpose |
 |------|---------|
 | `falcon_list_enabled_tools` | List the Falcon tools available on this server, grouped by the module each belongs to (meta-tools excluded) |
 | `falcon_search_tools` | Find tools by keyword or module, then return the parameters of the ones you name |
-| `falcon_execute_tool` | Execute a discovered tool by name with the given parameters |
+| `falcon_call_read_only_tool` | Run a read-only tool by name; refuses any tool that changes tenant state |
+| `falcon_execute_tool` | Run any tool by name, including ones that change tenant state |
+| `falcon_get_guide` | Read a filter or query guide by its `falcon://` URI |
+| `falcon_check_access` | Show the connected tenant and region and, on request, which read scopes work |
 
 The typical agent workflow is:
 
@@ -64,12 +65,22 @@ The typical agent workflow is:
    not a judgement of intent — read the descriptions and flags and pick the tool that fits.
 3. Call `falcon_search_tools` again with `tool_names` set to the tool you picked, to get its
    parameters.
-4. Call `falcon_execute_tool` with the tool name and parameters to run it.
+4. If the tool's `read_only` flag is true, call `falcon_call_read_only_tool` with its name and
+   parameters. Otherwise call `falcon_execute_tool`.
 
-Because `falcon_execute_tool` is a general dispatcher, it carries no read-only safety annotation by
-default — the agent must rely on the `read_only` and `destructive` fields returned by
-`falcon_search_tools` to understand a tool's mutation risk before executing it. Those flags are
-present on discovery results, so mutation risk is visible before the schema is fetched.
+## Approving Reads Without Approving Changes
+
+Most clients ask for approval per tool, so one tool that runs everything forces a choice between
+approving every search by hand and approving changes along with them. The two tools split that
+choice:
+
+- **`falcon_call_read_only_tool`** is annotated as read-only and checks the named tool's own
+  annotation before running it. It refuses anything else, so it is safe to approve permanently.
+- **`falcon_execute_tool`** carries no read-only annotation, so clients treat it as possibly
+  destructive. Keep approving it call by call.
+
+The `read_only` and `destructive` flags are on discovery results, so the agent knows which one to use
+before it fetches the schema. With `--read-only`, both tools only reach reads.
 
 ## Two Response Shapes
 
@@ -125,11 +136,11 @@ describes it, and flags whether it mutates — but carries no parameters.
 Now the entry includes the full parameter schema, with FQL field hints already inlined for filter
 parameters.
 
-**Step 3 — Execute it:**
+**Step 3 — Run it.** Searching detections is read-only, so:
 
 ```json
 {
-  "tool": "falcon_execute_tool",
+  "tool": "falcon_call_read_only_tool",
   "arguments": {
     "tool_name": "falcon_search_detections",
     "parameters": {
@@ -213,8 +224,8 @@ inventory is not available on that server — report that rather than searching 
 ## Tool Filtering in Dynamic Mode
 
 `--read-only`, `--tools`, and `--exclude-tools` apply here as they do in normal mode: a withheld
-tool is absent from `falcon_search_tools` and cannot be run through `falcon_execute_tool`. Omitting
-it from the catalog is the enforcement, so the executor is not a bypass.
+tool is absent from `falcon_search_tools` and cannot be run through either tool that runs others.
+Omitting it from the catalog is the enforcement, so neither is a bypass.
 
 Because a withheld tool is missing rather than flagged, its absence would otherwise be
 indistinguishable from a tool that never existed — leading an agent to tell the user the capability
@@ -222,7 +233,7 @@ does not exist when the operator simply disabled it. This matters here in partic
 dispatches by name, so an agent can name a withheld tool, whereas in normal mode the tool is not in
 `tools/list` at all. Two things prevent the misreport:
 
-- `falcon_execute_tool` on a withheld name reports that the tool exists but the server's
+- Running a withheld name reports that the tool exists but the server's
   configuration withholds it, naming the single rule responsible — `read-only` or `deny-list`, not
   every rule the server has enabled — so an operator debugging their config is pointed at the right
   flag. A name that was never available still returns the plain unknown-tool error, so the two cases

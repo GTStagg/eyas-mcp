@@ -210,10 +210,10 @@ See the [Docker Deployment guide](docs/deployment/docker.md) for building from G
 ## Dynamic Mode
 
 Running many modules at once inflates the context window every AI client must hold. Dynamic mode
-replaces the full tool surface with three tools — `falcon_list_enabled_tools` to see every tool the
-server has available, `falcon_search_tools` to find candidate tools by keyword and then fetch the parameter
-schema for the one you pick, and `falcon_execute_tool` to run it — so agents only load the schemas
-they actually need.
+replaces the full tool surface with six tools. Agents find a tool and its parameters with
+`falcon_search_tools`, then run it with `falcon_call_read_only_tool`, which refuses anything that
+changes your tenant, or `falcon_execute_tool`, which runs any tool. Agents only load the schemas they
+actually need, and you can approve all reads at once without approving changes.
 
 ```bash
 eyas-mcp --dynamic
@@ -280,7 +280,7 @@ eyas-mcp --read-only --exclude-tools falcon_execute_rtr_read_only_command
 ```
 
 Filtering applies to dynamic mode too — a withheld tool is absent from `falcon_search_tools`
-results and rejected by `falcon_execute_tool`. Because dynamic mode dispatches by name rather than
+results and rejected by both tools that run others. Because dynamic mode dispatches by name rather than
 registering tools individually, that rejection spells out that the tool exists but the server's
 configuration withholds it, and names the one rule responsible, so an agent reports a disabled tool
 as disabled instead of telling the user the capability does not exist.

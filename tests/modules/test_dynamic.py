@@ -1318,7 +1318,7 @@ class TestDynamicServerIntegration(unittest.TestCase):
 
     @patch("falcon_mcp.server.FalconClient")
     @patch("falcon_mcp.server.MCPServer")
-    def test_dynamic_mode_registers_three_tools(self, mock_fastmcp, mock_client):
+    def test_dynamic_mode_registers_only_the_core_tools(self, mock_fastmcp, mock_client):
         from falcon_mcp.server import FalconMCPServer
 
         mock_client_instance = MagicMock()
@@ -1336,10 +1336,13 @@ class TestDynamicServerIntegration(unittest.TestCase):
         tool_names = [
             call.kwargs["name"] for call in mock_server_instance.add_tool.call_args_list
         ]
-        self.assertEqual(len(tool_names), 3)
+        self.assertEqual(len(tool_names), 6)
         self.assertIn("falcon_list_enabled_tools", tool_names)
         self.assertIn("falcon_search_tools", tool_names)
         self.assertIn("falcon_execute_tool", tool_names)
+        self.assertIn("falcon_call_read_only_tool", tool_names)
+        self.assertIn("falcon_get_guide", tool_names)
+        self.assertIn("falcon_check_access", tool_names)
         # These must NOT be registered in dynamic mode
         self.assertNotIn("falcon_check_connectivity", tool_names)
         self.assertNotIn("falcon_list_enabled_modules", tool_names)
@@ -1367,9 +1370,12 @@ class TestDynamicServerIntegration(unittest.TestCase):
         # Meta-tools must be absent in normal mode
         self.assertNotIn("falcon_search_tools", tool_names)
         self.assertNotIn("falcon_execute_tool", tool_names)
-        # All three core tools must be present in normal mode
+        self.assertNotIn("falcon_call_read_only_tool", tool_names)
+        # Every core tool must be present in normal mode
         self.assertIn("falcon_check_connectivity", tool_names)
         self.assertIn("falcon_list_enabled_modules", tool_names)
+        self.assertIn("falcon_get_guide", tool_names)
+        self.assertIn("falcon_check_access", tool_names)
         self.assertIn("falcon_list_enabled_tools", tool_names)
         # Module tools must be registered directly
         self.assertIn("falcon_search_detections", tool_names)

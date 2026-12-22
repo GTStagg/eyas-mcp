@@ -373,12 +373,12 @@ class TestMain(unittest.TestCase):
             _, out, _ = self.run_main()
         self.assertIn(f"[ ] GET    {new.route}  {new.operation}", out)
         self.assertIn("Removed: 1 (1 still used, fix these first)", out)
-        self.assertIn(f"[!] GET    {used.route}  {used.operation}  (detections, idp)", out)
+        self.assertIn(f"[!] GET    {used.route}  {used.operation}  (access, detections, idp)", out)
 
     def test_group_list_marks_guardian_routes_as_override(self):
         self.run_main("--update-baseline")
         _, out, _ = self.run_main("--group", "aidr")
-        self.assertIn("[o] GET    /aidr/queries/agents/v1  queryAgentsV1  (guardian)", out)
+        self.assertIn("[o] GET    /aidr/queries/agents/v1  queryAgentsV1  (access, guardian)", out)
         self.assertNotIn("Route groups", out)
 
     def test_needs_no_network_or_credentials(self):

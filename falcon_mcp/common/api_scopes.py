@@ -16,6 +16,9 @@ API_SCOPE_REQUIREMENTS = {
     "PostEntitiesAlertsV2": ["Alerts:read"],
     "PostAggregatesAlertsV2": ["Alerts:read"],
     "PatchEntitiesAlertsV3": ["Alerts:write"],
+    # Tenant lookup in falcon_check_access
+    "GetSensorInstallersCCIDByQuery": ["Sensor Download:read"],
+    "CombinedDevicesByFilter": ["Hosts:read"],
     # Audit log (query jobs)
     "CreateQueryJob": ["Audit:read"],
     "PollQueryJobStatus": ["Audit:read"],

@@ -29,7 +29,7 @@ Configure your CrowdStrike API credentials and server settings using environment
 | `FALCON_MCP_API_KEY` | — | API key for HTTP transport authentication |
 | `FALCON_MCP_REQUIRE_API_KEY` | `false` | Refuse to start an HTTP transport without an API key |
 | `FALCON_MCP_ALLOWED_ORIGINS` | loopback | Comma-separated web origins that may call an HTTP transport bound beyond loopback without an API key |
-| `FALCON_MCP_DYNAMIC` | `false` | [Dynamic mode](../usage/dynamic-mode.md): expose three tools instead of all module tools |
+| `FALCON_MCP_DYNAMIC` | `false` | [Dynamic mode](../usage/dynamic-mode.md): expose six tools instead of all module tools |
 | `FALCON_MCP_READ_ONLY` | `false` | Register only read-only tools ([tool restrictions](../usage/cli.md#restricting-the-tool-surface)) |
 | `FALCON_MCP_TOOLS` | — | Comma-separated allow-list of tool names, added to the enabled modules |
 | `FALCON_MCP_EXCLUDE_TOOLS` | — | Comma-separated deny-list of tool names |

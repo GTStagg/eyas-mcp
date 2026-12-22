@@ -522,15 +522,22 @@ class TestMCPComplianceDynamic(unittest.IsolatedAsyncioTestCase):
 
         self.mcp_server = FalconMCPServer(enabled_modules={"detections"}, dynamic=True)
 
-    async def test_dynamic_mode_exposes_three_tools(self):
-        """Dynamic mode MUST expose exactly 3 tools."""
+    async def test_dynamic_mode_exposes_only_the_core_tools(self):
+        """Dynamic mode MUST expose exactly 6 tools."""
         async with Client(self.mcp_server.server, mode="legacy") as session:
             tools = (await session.list_tools()).tools
 
         tool_names = {t.name for t in tools}
         self.assertEqual(
             tool_names,
-            {"falcon_list_enabled_tools", "falcon_search_tools", "falcon_execute_tool"},
+            {
+                "falcon_list_enabled_tools",
+                "falcon_get_guide",
+                "falcon_check_access",
+                "falcon_search_tools",
+                "falcon_call_read_only_tool",
+                "falcon_execute_tool",
+            },
         )
 
     async def test_dynamic_meta_tool_annotations(self):

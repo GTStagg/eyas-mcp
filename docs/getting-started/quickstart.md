@@ -65,6 +65,10 @@ In your AI assistant, ask:
 
 The server will call `falcon_check_connectivity` and confirm the connection.
 
+> "Which tenant are you connected to, and which API scopes work?"
+
+The server will call `falcon_check_access`. It shows the end of your tenant's CID, the region, and which read scopes work or are denied. Write scopes aren't tested, because that would mean changing something.
+
 > "List all enabled modules"
 
 You should see all modules listed.

@@ -447,7 +447,7 @@ class TestFalconMCPServer(unittest.TestCase):
     @patch("falcon_mcp.server.FalconClient")
     @patch("falcon_mcp.server.MCPServer")
     def test_core_tools_have_read_only_annotations(self, mock_fastmcp, mock_client):
-        """Test that all 3 core server tools are registered with read-only annotations."""
+        """Test that the core server tools are registered with read-only annotations."""
         # Setup mocks
         mock_client_instance = MagicMock()
         mock_client_instance.authenticate.return_value = True
@@ -459,11 +459,13 @@ class TestFalconMCPServer(unittest.TestCase):
         # Create server (registers tools during __init__)
         FalconMCPServer(enabled_modules=set())
 
-        # Collect core tool registrations (the first 3 add_tool calls)
+        # Collect core tool registrations
         core_tool_names = [
             "falcon_check_connectivity",
             "falcon_list_enabled_modules",
             "falcon_list_enabled_tools",
+            "falcon_get_guide",
+            "falcon_check_access",
         ]
         for call in mock_server_instance.add_tool.call_args_list:
             name = call.kwargs.get("name")

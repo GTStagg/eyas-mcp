@@ -6,6 +6,7 @@ and serves as the entry point for the application.
 """
 
 import argparse
+import difflib
 import os
 import sys
 from typing import TYPE_CHECKING, Any, Literal
@@ -13,8 +14,12 @@ from typing import TYPE_CHECKING, Any, Literal
 import uvicorn
 from dotenv import load_dotenv
 from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver.resources import TextResource
+from pydantic import Field
 
 from falcon_mcp import registry
+from falcon_mcp.access import check_scopes as _check_scopes
+from falcon_mcp.access import describe_connection
 from falcon_mcp.client import FalconClient, get_version
 from falcon_mcp.common.auth import (
     ASGIApp,
@@ -48,7 +53,8 @@ MAX_HTTP_BODY_BYTES = 48 * 1024 * 1024
 BASE_INSTRUCTIONS = (
     "This server provides access to CrowdStrike Falcon capabilities.\n\n"
     f"Composing filters: {FQL_FILTER_HINT_SUFFIX} When a tool's filter parameter names "
-    "a falcon:// guide resource, read it before composing a filter: it lists the fields "
+    "a falcon:// guide resource, read it before composing a filter, with falcon_get_guide "
+    "if you can't open resources: it lists the fields "
     "and operators that endpoint actually accepts, and an unsupported field returns an "
     "empty result rather than an error, which is indistinguishable from a genuine "
     "no-match.\n\n"
@@ -247,9 +253,8 @@ class FalconMCPServer:
             return BASE_INSTRUCTIONS
         return (
             f"{BASE_INSTRUCTIONS}\n\nThis server is running in dynamic mode: the "
-            "Falcon tools are not individually registered, and are reached through "
-            "three tools instead — falcon_search_tools and falcon_execute_tool for "
-            "discovery, plus the always-on falcon_list_enabled_tools inventory.\n\n"
+            "Falcon tools are not individually registered. Find them with "
+            "falcon_search_tools, and run them by name.\n\n"
             "1. falcon_search_tools with a keyword query, or a module name, lists "
             "candidate tools ordered by likely relevance. These entries carry each "
             "tool's name, description, and read_only / destructive flags, but no "
@@ -258,7 +263,9 @@ class FalconMCPServer:
             "2. falcon_search_tools again with tool_names=[chosen name] returns the "
             "full parameter schema for those tools, including filter syntax hints. "
             "Name more than one to compare candidates.\n"
-            "3. falcon_execute_tool runs the tool with those parameters.\n\n"
+            "3. falcon_call_read_only_tool runs a tool whose read_only flag is true, "
+            "and refuses any other. falcon_execute_tool runs any tool: use it for the "
+            "ones that change tenant state.\n\n"
             "falcon_list_enabled_tools gives the full inventory of Falcon tools "
             "available here, grouped by the module each belongs to. A capability "
             "absent from that list is not available on this server, whether because "
@@ -317,11 +324,23 @@ class FalconMCPServer:
             annotations=READ_ONLY_ANNOTATIONS,
             structured_output=False,
         )
+        self.server.add_tool(
+            self.get_guide,
+            name="falcon_get_guide",
+            annotations=READ_ONLY_ANNOTATIONS,
+            structured_output=False,
+        )
+        self.server.add_tool(
+            self.check_access,
+            name="falcon_check_access",
+            annotations=READ_ONLY_ANNOTATIONS,
+            structured_output=False,
+        )
 
         if self.dynamic:
-            # Dynamic mode: expose only the discovery/execution meta-tools plus
-            # falcon_list_enabled_tools above (3 tools total) so the context window
-            # stays minimal. The catalog applies the policy while building, so a
+            # Dynamic mode: expose only the discovery/execution meta-tools plus the
+            # always-on tools above (6 tools total) so the context window stays
+            # minimal. The catalog applies the policy while building, so a
             # withheld tool is absent from search and 404s in the executor.
             from falcon_mcp.dynamic import DynamicMode
 
@@ -412,6 +431,72 @@ class FalconMCPServer:
             logger.warning("Connectivity probe failed", exc_info=True)
             return {"connected": False}
 
+    async def check_access(
+        self,
+        check_scopes: bool = Field(
+            default=False,
+            description=(
+                "Also try one small read for each read scope the loaded modules use "
+                "(about 55 API calls with every module) and report which work."
+            ),
+        ),
+    ) -> dict[str, Any]:
+        """Show which Falcon tenant this server is connected to and what it may do.
+
+        Use it to confirm the right tenant before making changes, or to find out why
+        calls are refused. Returns the tenant (the end of its CID), region, API client,
+        and whether the server is read-only. With check_scopes=true it also lists which
+        read scopes work and which are denied, with the modules each one affects. Write
+        scopes are never tested.
+        """
+        result = await describe_connection(self.falcon_client)
+        result["server"] = {
+            "version": get_version(),
+            "dynamic": self.dynamic,
+            "read_only": self.tool_policy.read_only,
+        }
+        if self.tool_policy.active:
+            result["server"]["filters_active"] = self.tool_policy.describe()
+        if check_scopes and result["connected"]:
+            result["scopes"] = await _check_scopes(self.falcon_client, set(self.modules))
+        return result
+
+    def get_guide(
+        self,
+        uri: str | None = Field(
+            default=None,
+            description=(
+                "The guide's falcon:// URI, as named in a tool's description. Omit it to "
+                "list every guide."
+            ),
+            examples=["falcon://hosts/search/fql-guide"],
+        ),
+    ) -> str | dict[str, Any]:
+        """Read one of this server's guides: filter fields and operators, query syntax, workflows.
+
+        Tool descriptions name their guide by its falcon:// URI. Read it before writing a
+        filter. The same guides are MCP resources; use this tool when you can't open
+        resources directly.
+        """
+        guides = {
+            str(resource.uri): resource
+            for resource in self.server._resource_manager.list_resources()
+            if isinstance(resource, TextResource)
+        }
+        if uri is None:
+            return {
+                "guides": {name: guides[name].description or "" for name in sorted(guides)},
+                "total": len(guides),
+            }
+        guide = guides.get(uri.strip())
+        if guide is not None:
+            return guide.text
+        return {
+            "error": f"No guide at '{uri}' on this server.",
+            "similar": difflib.get_close_matches(uri, guides, n=5, cutoff=0.5),
+            "hint": "Call falcon_get_guide without a uri to list every guide.",
+        }
+
     def list_enabled_modules(self) -> dict[str, list[str]]:
         """Lists enabled modules in the eyas-mcp server.
 
@@ -434,7 +519,7 @@ class FalconMCPServer:
         """
         if self._dynamic_mode is not None:
             # Building the catalog clears module.tools, so it is the only record of
-            # what falcon_execute_tool accepts.
+            # what the executors accept.
             entries = self._dynamic_mode.catalog.entries
             names = set(entries)
             by_module: dict[str, list[str]] = {}
@@ -704,7 +789,7 @@ def parse_args() -> argparse.Namespace:
         "--dynamic",
         action="store_true",
         default=os.environ.get("FALCON_MCP_DYNAMIC", "").lower() == "true",
-        help="Enable dynamic mode: exposes 3 tools (list-enabled-tools + search + execute) "
+        help="Enable dynamic mode: exposes 6 tools that find and run the others "
         "instead of all module tools (env: FALCON_MCP_DYNAMIC)",
     )
 
