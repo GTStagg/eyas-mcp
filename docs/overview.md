@@ -13,8 +13,8 @@ This gives tools like Claude Desktop, VS Code, Gemini CLI, and custom agents dir
 <!-- component:card-grid -->
 | Title | Description |
 |-------|-------------|
-| [Investigate Threats](modules/detections.md) | Search detections by severity, time range, hostname, or MITRE ATT&CK technique. |
-| [Query Your Fleet](modules/hosts.md) | Find hosts by platform, sensor version, network segment, or containment status, and see their IP and login history. |
+| [Investigate Threats](modules/detections.md) | Search detections by severity, time range, hostname, or MITRE ATT&CK technique, and triage one in a single call. |
+| [Query Your Fleet](modules/hosts.md) | Find hosts by platform, sensor version, network segment, or containment status, see their IP and login history, and see what changed on one. |
 | [Hunt Vulnerabilities](modules/spotlight.md) | Pull Spotlight CVE data with ExPRT ratings and remediation priorities, and each host's installed patches. |
 | [Research Adversaries](modules/intel.md) | Look up threat actors, indicators, reports, CVE exploitation, malware families, and YARA and Snort rule sets. |
 | [Detonate Samples](modules/sandbox.md) | Submit files and URLs to Falcon Sandbox and read what they did. |

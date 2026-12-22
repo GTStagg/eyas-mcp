@@ -25,15 +25,16 @@ See the [`docs/`](docs/overview.md) folder for configuration, usage and module r
 
 ## What eyas-mcp Adds
 
-Since the import from falcon-mcp v0.20.2, eyas-mcp has grown from 28 modules and 170 tools to 37 modules and 298 as of 0.24.0, with none removed or renamed. The additions include:
+Since the import from falcon-mcp v0.20.2, eyas-mcp has grown from 28 modules and 170 tools to 37 modules and 302 as of 0.25.0, with none removed or renamed. The additions include:
 
 - **Host incident response:** containment and its allowlist, a custom RTR script library, multi-host scripts, on-demand scans, and collecting files from hosts into cases.
+- **One-call investigations:** triage a detection, or see what changed on a host, with a single tool that says what it couldn't check.
 - **Investigation:** process trees, Threat Graph pivots, MalQuery, hunting guides, and host-to-identity correlation.
 - **Malware analysis and threat intelligence:** Falcon Sandbox, CVE exploitation intelligence, malware families, and YARA and Snort rule sets.
 - **Governance:** the audit log, and users, roles and permissions.
 - **Enterprise browser:** Seraphic browser agents and response tasks, policy rules, extension risk analysis, destination groups and sensitive data profiles.
 - **Cloud:** compliance scores against frameworks such as CIS, NIST and PCI DSS, and the container image inventory.
-- **Safety:** tool annotations checked against the Falcon operations each tool calls, input checks against filter and command injection, an option to require an API key on the HTTP transports, and a check that keeps unknown websites from driving a server that has none.
+- **Safety:** tool annotations checked against the Falcon operations each tool calls, a dynamic mode tool that runs only reads, input checks against filter and command injection, an option to require an API key on the HTTP transports, and a check that keeps unknown websites from driving a server that has none.
 
 See [What eyas-mcp Adds](docs/capabilities.md) for the full overview.
 

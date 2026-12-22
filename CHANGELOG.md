@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.25.0 (2026-12-22)
+
+One-call investigations, and a safer, easier start for AI clients. Triage a detection or see what changed on a host with a single tool, let a client run reads without approving changes, and check which tenant and API scopes the server has. Every new tool is read-only, and nothing was removed or renamed.
 
 ### Features
 
