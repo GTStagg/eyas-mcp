@@ -86,7 +86,7 @@ eyas-mcp --help
 | `--stateless-http` | `FALCON_MCP_STATELESS_HTTP` | `false` | Stateless mode for scalable deployments |
 | `--member-cid` | `FALCON_MEMBER_CID` | — | Flight Control child CID |
 | `--proxy` | `FALCON_PROXY_URL` | — | HTTP/HTTPS proxy for outbound API connections |
-| `--dynamic` | `FALCON_MCP_DYNAMIC` | `false` | [Dynamic mode](dynamic-mode.md): expose three tools (list-enabled-tools, search, execute) instead of all module tools to reduce context usage |
+| `--dynamic` | `FALCON_MCP_DYNAMIC` | `false` | [Dynamic mode](dynamic-mode.md): expose six tools that find and run the others, instead of all module tools to reduce context usage |
 | `--read-only` | `FALCON_MCP_READ_ONLY` | `false` | Register only read-only tools, disabling every tool that mutates tenant state |
 | `--tools` | `FALCON_MCP_TOOLS` | — | Comma-separated allow-list of tool names, added to the enabled modules |
 | `--exclude-tools` | `FALCON_MCP_EXCLUDE_TOOLS` | — | Comma-separated deny-list of tool names to withhold |
@@ -133,7 +133,7 @@ fixed order:
 
 Since the first two rules always win, they work as a deployment-wide floor that an additive
 `--tools` list cannot widen past. The restrictions also hold in dynamic mode: a withheld tool is
-absent from `falcon_search_tools` results and rejected by `falcon_execute_tool`. Since dynamic mode
+absent from `falcon_search_tools` results and rejected by both tools that run others. Since dynamic mode
 dispatches by name, that rejection says the tool exists but is withheld by configuration and names
 the one rule responsible, so an agent does not report a disabled tool as a capability the product
 lacks. In either mode `falcon_list_enabled_tools` carries a

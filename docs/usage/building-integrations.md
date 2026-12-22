@@ -84,7 +84,7 @@ A filter error never includes `pagination`, so `pagination` is a reliable way to
 
 ## Use the guide resources
 
-Tools that take an FQL filter publish a matching guide as an MCP resource, at a URI such as `falcon://hosts/search/fql-guide`. Every guide URI ends in `-guide`. Load the relevant guide into the model's context before it writes filters, or expose resources so the model can read them itself. Guides carry no tenant data, so they stay available even when filtering withholds their tool.
+Tools that take an FQL filter publish a matching guide as an MCP resource, at a URI such as `falcon://hosts/search/fql-guide`. Every guide URI ends in `-guide`. If your client can't open resources, `falcon_get_guide` returns the same text by URI. Load the relevant guide into the model's context before it writes filters, or expose resources so the model can read them itself. Guides carry no tenant data, so they stay available even when filtering withholds their tool.
 
 ## Connect from your own code
 

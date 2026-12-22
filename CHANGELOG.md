@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Features
+
+* **dynamic mode:** new `falcon_call_read_only_tool` runs read-only tools and refuses every other, so a client can approve reads once without also approving changes. `falcon_execute_tool` still runs any tool
+* **server:** new `falcon_get_guide` returns the filter and query guides that were only available as MCP resources, for clients that don't let the model open resources
+* **server:** new read-only `falcon_check_access` shows which tenant, region and API client the server is using, and whether it is read-only. On request it also reports which read scopes work and which are denied. Tenant and client IDs are shortened. Naming the tenant needs `Sensor Download:read`, or `Hosts:read` in a tenant with hosts
+
 ## 0.24.0 (2026-12-19)
 
 Cloud compliance and container image tools, the move to the MCP Python SDK 2.x, and safer HTTP and filter handling. Before upgrading an HTTP deployment, check that `FALCON_MCP_API_KEY` isn't set to an empty value, because the server now refuses to start with one.
