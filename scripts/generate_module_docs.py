@@ -353,6 +353,11 @@ TOOL_EXAMPLES: dict[str, list[str]] = {
         "Show me alert volume per day for the last 30 days",
         "How many distinct hosts have critical alerts?",
     ],
+    "falcon_triage_detection": [
+        "Triage this detection and tell me what you'd check next",
+        "What happened in this alert, and is the host contained?",
+        "Is anything else related to this detection?",
+    ],
     "falcon_close_host_detections": [
         "Close every open detection on host abc123 as a true positive",
     ],

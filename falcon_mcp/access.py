@@ -66,9 +66,9 @@ SCOPE_PROBES: tuple[ScopeProbe, ...] = (
     ScopeProbe("Falcon Container Image:read", ("cloud", "serverless"), "ReadContainerCount", {}),
     ScopeProbe("Firewall Management:read", ("firewall", "policies"), "query_rule_groups"),
     ScopeProbe("Host Groups:read", ("hostgroups",), "queryHostGroups"),
-    ScopeProbe("Hosts:read", ("hostgroups", "hosts", "idp", "rtr"), "QueryDevicesByFilter"),
+    ScopeProbe("Hosts:read", ("detections", "hostgroups", "hosts", "idp", "rtr"), "QueryDevicesByFilter"),
     ScopeProbe("IOA Exclusions:read", ("exclusions",), "ss_ioa_exclusions_search_v2"),
-    ScopeProbe("IOC Management:read", ("ioc",), "indicator_search_v1"),
+    ScopeProbe("IOC Management:read", ("detections", "ioc"), "indicator_search_v1"),
     ScopeProbe("Identity Protection Entities:read", ("idp",), "QuerySensorsByFilter"),
     ScopeProbe("Identity Protection Policy Rules:read", ("idp",), "get_policy_rules_query", {}),
     ScopeProbe("Indicators (Falcon Intelligence):read", ("intel",), "QueryIntelIndicatorEntities"),
@@ -104,7 +104,7 @@ SCOPE_PROBES: tuple[ScopeProbe, ...] = (
     ScopeProbe(
         "Sensor Visibility Exclusions:read", ("exclusions",), "querySensorVisibilityExclusionsV1"
     ),
-    ScopeProbe("Threatgraph:read", ("threatgraph",), "queries_edgetypes_get", {}),
+    ScopeProbe("Threatgraph:read", ("detections", "threatgraph"), "queries_edgetypes_get", {}),
     ScopeProbe("User Management:read", ("users",), "queriesRolesV1", {}),
     ScopeProbe("Vulnerabilities (Falcon Intelligence):read", ("intel",), "QueryVulnerabilities"),
     ScopeProbe("Vulnerabilities:read", ("spotlight",), "combinedQueryInstalledPatches"),

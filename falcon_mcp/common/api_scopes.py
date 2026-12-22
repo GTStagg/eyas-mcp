@@ -134,6 +134,7 @@ API_SCOPE_REQUIREMENTS = {
     # IOC operations
     "indicator_search_v1": ["IOC Management:read"],
     "indicator_get_v1": ["IOC Management:read"],
+    "indicator_get_device_count_v1": ["IOC Management:read"],
     "indicator_create_v1": ["IOC Management:write"],
     "indicator_delete_v1": ["IOC Management:write"],
     # Firewall Management operations

@@ -23,6 +23,7 @@ class TestDetectionsModule(TestModules):
             "falcon_search_detections",
             "falcon_get_detection_details",
             "falcon_aggregate_detections",
+            "falcon_triage_detection",
             "falcon_update_detections",
             "falcon_close_host_detections",
         ]
