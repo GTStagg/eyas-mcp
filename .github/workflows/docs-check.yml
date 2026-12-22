@@ -8,12 +8,10 @@ on:
       - 'scripts/generate_module_docs.py'
       - 'docs/**'
       - '.github/workflows/docs-check.yml'
+  # No path filter on pull requests: check is a required check in the main
+  # ruleset, and a filtered-out run never reports, which blocks the PR.
   pull_request:
-    paths:
-      - 'falcon_mcp/**'
-      - 'scripts/generate_module_docs.py'
-      - 'docs/**'
-      - '.github/workflows/docs-check.yml'
+    branches: [main]
 
 # Deny all permissions at the workflow level; each job grants only what it needs.
 permissions: {}
