@@ -8,10 +8,10 @@ eyas-mcp was imported from falcon-mcp v0.20.2 and has been developed independent
 
 ## At a glance
 
-| | falcon-mcp v0.20.2 | eyas-mcp 0.24.0 |
+| | falcon-mcp v0.20.2 | eyas-mcp 0.25.0 |
 |---|---|---|
 | Modules | 28 | 37 |
-| Tools | 170 | 298 (128 added, none removed or renamed) |
+| Tools | 170 | 302 (132 added, none removed or renamed) |
 | Tools that change tenant state | 47 | 92 |
 | FalconPy minimum | 1.6.4 | 1.6.7 |
 | MCP Python SDK | 1.x | 2.x |
@@ -29,6 +29,13 @@ The import point could find hosts and run read-only Real Time Response (RTR) com
 - **Remote response:** a custom RTR script library, CrowdStrike-published Falcon scripts, runs across many hosts at once, and waiting until hosts are ready for a session.
 - **Remediation:** on-demand malware scans on hosts or host groups, and their results.
 - **Evidence and cleanup:** collect files from hosts straight into cases, close every open detection on a host in one step, and hide or remove retired hosts.
+
+### One-call investigations
+
+Questions that used to take many calls, answered by one tool each. Both report facts and leave the verdict to the reader, and both list what they couldn't check, so missing access never looks like a clean result.
+
+- **Triage a detection:** Falcon's automated triage and comments, the process with its parents and children, the host's current state, how widespread the file is, and related alerts.
+- **See what changed on a host:** logins, software, services, scheduled tasks, autoruns, accounts, policies, detections, remote sessions and more in one timeline. Activity the host was already repeating is counted, not listed.
 
 ### Investigation
 
@@ -81,6 +88,9 @@ Every tool tells MCP clients whether it reads or changes tenant state, and wheth
 
 ### Built for agents
 
+- In dynamic mode, one tool runs only reads and another runs anything, so a client can approve reads once without approving changes.
+- The filter and query guides are available through a tool as well as MCP resources, for clients that don't let the model open resources.
+- One tool shows which tenant, region and API client the server uses, and which read scopes work.
 - Large responses are trimmed to the fields an analyst uses.
 - Lookups by ID return the IDs that matched nothing in a `not_found` list instead of failing the call.
 - Long-running searches have time budgets and return a job ID to pick up later.
