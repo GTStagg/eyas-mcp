@@ -373,7 +373,9 @@ class TestMain(unittest.TestCase):
             _, out, _ = self.run_main()
         self.assertIn(f"[ ] GET    {new.route}  {new.operation}", out)
         self.assertIn("Removed: 1 (1 still used, fix these first)", out)
-        self.assertIn(f"[!] GET    {used.route}  {used.operation}  (access, detections, idp)", out)
+        self.assertIn(
+            f"[!] GET    {used.route}  {used.operation}  (access, detections, hosts, idp)", out
+        )
 
     def test_group_list_marks_guardian_routes_as_override(self):
         self.run_main("--update-baseline")

@@ -581,6 +581,10 @@ TOOL_EXAMPLES: dict[str, list[str]] = {
         "Who logged in to host 0123456789abcdef0123456789abcdef recently?",
         "Show interactive logins on this host over the last 30 days",
     ],
+    "falcon_get_host_changes": [
+        "What changed on host 0123456789abcdef0123456789abcdef in the last 3 days?",
+        "This server broke at 14:00 UTC yesterday. What changed on it in the 24 hours before?",
+    ],
     "falcon_search_hidden_hosts": [
         "List hidden Windows hosts",
         "Is host WS-0142 hidden?",
